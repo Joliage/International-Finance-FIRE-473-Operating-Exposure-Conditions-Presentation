@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIRE 473 · Chapter 12 — Operating Exposure (Live Demo Deck)</title>
+<style>
+/* ============================================================
+   PEACOCK CONSOLE — FIRE 473 Ch.12 Operating Exposure
+   Base color: Peacock #022D36 · iridescent gold + aqua accents
+   ============================================================ */
+:root{
+  --peacock:#022D36; --abyss:#011A20; --deep:#04323C;
+  --panel:#073A45; --panel2:#0A4855; --ridge:#0F5666;
+  --line:rgba(125,193,202,.16); --line2:rgba(233,185,73,.30); --line3:rgba(125,193,202,.30);
+  --ink:#ECF8F8; --ink2:#A8CFD4; --ink3:#6E969D; --ink4:#4D7178;
+  --gold:#E9B949; --gold2:#F5D788; --goldd:#B98E2E;
+  --aqua:#2FD8C6; --aqua2:#8CEFE3; --aquad:#1AA493;
+  --green:#4ED896; --red:#FF7E6E; --violet:#9AA6FF; --sky:#5BB4E8;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"SF Mono","JetBrains Mono","Roboto Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden;font-family:var(--sans)}
+body{display:flex;align-items:center;justify-content:center}
+
+#viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(120% 120% at 50% 0%,#063943 0%,#022D36 42%,#011A20 100%)}
+#stage{position:relative;width:1320px;height:742px;transform-origin:center center;
+  background:
+    radial-gradient(80% 120% at 12% -10%,rgba(47,216,198,.10),transparent 45%),
+    radial-gradient(70% 110% at 100% 0%,rgba(233,185,73,.10),transparent 50%),
+    linear-gradient(180deg,#04333D 0%,#022B34 55%,#021F26 100%);
+  border:1px solid rgba(125,193,202,.18);border-radius:18px;overflow:hidden;
+  box-shadow:0 40px 120px -30px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.4) inset}
+
+/* ---- persistent chrome ---- */
+.topbar{position:absolute;top:0;left:0;right:0;height:54px;z-index:40;
+  display:flex;align-items:center;gap:14px;padding:0 28px;
+  border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(2,33,40,.85),rgba(2,33,40,.25))}
+.eye{width:26px;height:26px;border-radius:50%;flex:none;position:relative;
+  background:radial-gradient(circle at 50% 50%,#06323b 0 30%,var(--aqua) 31% 42%,#063540 43% 60%,var(--gold) 61% 74%,#06323b 75%);
+  box-shadow:0 0 0 1px rgba(233,185,73,.4),0 0 14px rgba(47,216,198,.35)}
+.brand{font-family:var(--mono);font-size:12.5px;letter-spacing:.16em;color:var(--ink2);text-transform:uppercase}
+.brand b{color:var(--gold);font-weight:600}
+.topbar .sep{flex:1}
+.crumb{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3)}
+.crumb .on{color:var(--aqua2)}
+
+.botbar{position:absolute;bottom:0;left:0;right:0;height:46px;z-index:40;
+  display:flex;align-items:center;gap:16px;padding:0 28px;
+  border-top:1px solid var(--line);background:linear-gradient(0deg,rgba(2,33,40,.85),rgba(2,33,40,.2))}
+#segs{display:flex;gap:3px;flex:1;align-items:center}
+.seg-dot{height:3px;flex:1;border-radius:2px;background:rgba(125,193,202,.18);transition:background .3s,box-shadow .3s}
+.seg-dot.done{background:rgba(47,216,198,.45)}
+.seg-dot.cur{background:var(--gold);box-shadow:0 0 8px rgba(233,185,73,.7)}
+.counter{font-family:var(--mono);font-size:12px;color:var(--ink2);letter-spacing:.06em}
+.counter b{color:var(--gold);font-weight:600}
+.navbtns{display:flex;gap:8px}
+.navbtn{width:30px;height:30px;border-radius:8px;border:1px solid var(--line3);background:rgba(255,255,255,.02);
+  color:var(--ink2);font-size:15px;cursor:pointer;display:grid;place-items:center;transition:.18s}
+.navbtn:hover{border-color:var(--gold);color:var(--gold);background:rgba(233,185,73,.08)}
+.hint{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--ink4);text-transform:uppercase}
+
+/* ---- slides ---- */
+#deck{position:absolute;top:54px;left:0;right:0;bottom:46px}
+.slide{position:absolute;inset:0;padding:34px 60px 26px;display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transform:translateY(10px);
+  transition:opacity .42s ease,transform .42s ease,visibility .42s}
+.slide.active{opacity:1;visibility:visible;transform:none}
+.slide.exit-left{transform:translateY(-10px)}
+
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);
+  display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.kicker::before{content:"";width:18px;height:1px;background:linear-gradient(90deg,var(--gold),transparent)}
+.kicker .n{color:var(--ink3)}
+h1.title{font-size:40px;font-weight:740;line-height:1.06;letter-spacing:-.015em;color:var(--ink);max-width:1020px}
+h2.title{font-size:31px;font-weight:720;line-height:1.1;letter-spacing:-.012em;color:var(--ink)}
+.title .hl{color:var(--gold)}
+.title .aq{color:var(--aqua)}
+.rule{height:2px;width:96px;margin:14px 0 18px;border-radius:2px;
+  background:linear-gradient(90deg,var(--gold),var(--aqua) 70%,transparent)}
+.lead{font-size:17.5px;line-height:1.55;color:var(--ink2);max-width:980px;font-weight:420}
+.lead .em{color:var(--ink);font-weight:600}
+.small{font-size:13px;color:var(--ink3);line-height:1.5}
+.mono{font-family:var(--mono)}
+
+/* ---- layout helpers ---- */
+.row{display:flex;gap:20px}
+.col{display:flex;flex-direction:column;gap:14px}
+.grow{flex:1}
+.center{align-items:center}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.fill{flex:1;min-height:0}
+.gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}.gap20{gap:20px}.gap24{gap:24px}
+
+/* ---- cards ---- */
+.card{background:linear-gradient(180deg,rgba(10,72,85,.55),rgba(7,58,69,.35));
+  border:1px solid var(--line);border-radius:14px;padding:18px 20px;position:relative;overflow:hidden}
+.card.lift{box-shadow:0 14px 36px -22px rgba(0,0,0,.7)}
+.card .ct{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--aqua);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.card .cb{font-size:14.5px;line-height:1.5;color:var(--ink2)}
+.card.gold{border-color:var(--line2)}
+.card.gold .ct{color:var(--gold)}
+.edge-gold::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--gold),var(--goldd))}
+.edge-aqua::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--aqua),var(--aquad))}
+
+/* lists with absolutely-positioned markers (no grid word-stacking) */
+.ulist{list-style:none;display:flex;flex-direction:column;gap:11px}
+.ulist li{position:relative;padding-left:24px;font-size:15px;line-height:1.5;color:var(--ink2)}
+.ulist li::before{content:"";position:absolute;left:2px;top:8px;width:8px;height:8px;border-radius:2px;
+  background:var(--gold);transform:rotate(45deg);box-shadow:0 0 8px rgba(233,185,73,.5)}
+.ulist li b{color:var(--ink)}
+.ulist.aq li::before{background:var(--aqua);box-shadow:0 0 8px rgba(47,216,198,.5)}
+
+/* numbered steps */
+.steps{list-style:none;display:flex;flex-direction:column;gap:10px}
+.steps li{position:relative;padding-left:38px;font-size:14.5px;line-height:1.5;color:var(--ink2);min-height:26px;display:flex;align-items:center}
+.steps li .num{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;
+  font-family:var(--mono);font-size:12px;color:var(--peacock);font-weight:700;background:var(--gold)}
+.steps.aq li .num{background:var(--aqua)}
+
+/* pills / tags */
+.pill{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11.5px;letter-spacing:.04em;
+  padding:5px 11px;border-radius:999px;border:1px solid var(--line3);color:var(--ink2);background:rgba(255,255,255,.025)}
+.pill .dot{width:7px;height:7px;border-radius:50%}
+.tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;border-radius:5px;
+  background:rgba(47,216,198,.12);color:var(--aqua2);border:1px solid rgba(47,216,198,.25)}
+.tag.g{background:rgba(233,185,73,.12);color:var(--gold2);border-color:rgba(233,185,73,.28)}
+
+/* ---- LIVE TOOL frame ---- */
+.tool{flex:1;min-height:0;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(4,40,48,.85),rgba(2,28,34,.7));
+  border:1px solid var(--line3);border-radius:16px;overflow:hidden;
+  box-shadow:0 18px 50px -28px rgba(0,0,0,.8),0 0 0 1px rgba(233,185,73,.06) inset}
+.tool-bar{display:flex;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(15,86,102,.4),rgba(7,58,69,.2))}
+.live-badge{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--peacock);font-weight:700;background:var(--gold);padding:4px 10px;border-radius:6px}
+.live-badge .blip{width:7px;height:7px;border-radius:50%;background:var(--peacock);animation:blip 1.4s infinite}
+@keyframes blip{0%,100%{opacity:.35}50%{opacity:1}}
+.tool-name{font-size:15px;font-weight:650;color:var(--ink)}
+.tool-how{font-family:var(--mono);font-size:11.5px;color:var(--ink3);margin-left:auto;display:flex;align-items:center;gap:7px}
+.tool-how .k{color:var(--aqua2)}
+.tool-body{flex:1;min-height:0;padding:18px;display:flex;gap:18px}
+.tool-body.col{flex-direction:column}
+
+/* controls */
+.controls{display:flex;flex-direction:column;gap:16px}
+.ctrl{display:flex;flex-direction:column;gap:7px}
+.ctrl .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:var(--ink2)}
+.ctrl .lab .v{font-family:var(--mono);font-size:14px;color:var(--gold);font-weight:600}
+input[type=range].rng{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;
+  background:rgba(125,193,202,.18);outline:none;cursor:pointer}
+input[type=range].rng::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+  background:var(--gold);border:2px solid #02232a;box-shadow:0 0 0 4px rgba(233,185,73,.16),0 2px 6px rgba(0,0,0,.4);cursor:pointer}
+input[type=range].rng::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--gold);
+  border:2px solid #02232a;box-shadow:0 0 0 4px rgba(233,185,73,.16);cursor:pointer}
+input[type=range].rng.aq::-webkit-slider-thumb{background:var(--aqua);box-shadow:0 0 0 4px rgba(47,216,198,.16)}
+input[type=range].rng.aq::-moz-range-thumb{background:var(--aqua)}
+
+.seg-ctrl{display:inline-flex;background:rgba(2,24,30,.6);border:1px solid var(--line);border-radius:9px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg-ctrl button{font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;color:var(--ink2);background:transparent;border:none;
+  padding:7px 12px;border-radius:7px;cursor:pointer;transition:.16s;white-space:nowrap}
+.seg-ctrl button:hover{color:var(--ink)}
+.seg-ctrl button.on{background:var(--gold);color:var(--peacock);font-weight:700}
+.seg-ctrl.aq button.on{background:var(--aqua);color:var(--peacock)}
+
+.btn{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink);background:rgba(47,216,198,.1);
+  border:1px solid rgba(47,216,198,.3);padding:9px 16px;border-radius:9px;cursor:pointer;transition:.16s}
+.btn:hover{background:rgba(47,216,198,.2);border-color:var(--aqua)}
+.btn.gold{background:rgba(233,185,73,.12);border-color:rgba(233,185,73,.32)}
+.btn.gold:hover{background:rgba(233,185,73,.22);border-color:var(--gold)}
+.btn.sm{font-size:11.5px;padding:6px 11px}
+
+.chip{font-family:var(--mono);font-size:11.5px;color:var(--ink2);background:rgba(255,255,255,.03);
+  border:1px solid var(--line3);padding:7px 12px;border-radius:8px;cursor:pointer;transition:.16s;white-space:nowrap}
+.chip:hover{border-color:var(--aqua);color:var(--ink)}
+.chip.on{background:var(--aqua);color:var(--peacock);border-color:var(--aqua);font-weight:600}
+
+/* stat readouts */
+.stat-grid{display:grid;gap:12px}
+.stat{background:rgba(2,24,30,.5);border:1px solid var(--line);border-radius:11px;padding:12px 14px;position:relative;overflow:hidden}
+.stat .sl{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:5px}
+.stat .sv{font-family:var(--mono);font-size:23px;font-weight:600;color:var(--ink);letter-spacing:-.01em;line-height:1}
+.stat .su{font-family:var(--mono);font-size:12px;color:var(--ink3);margin-top:4px}
+.stat.hero{background:linear-gradient(180deg,rgba(233,185,73,.1),rgba(2,24,30,.5));border-color:var(--line2)}
+.stat.hero .sv{color:var(--gold);font-size:27px}
+.stat .sv.pos{color:var(--green)}.stat .sv.neg{color:var(--red)}
+
+/* simple table */
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);
+  text-align:right;padding:7px 10px;border-bottom:1px solid var(--line3);font-weight:500}
+.tbl th:first-child{text-align:left}
+.tbl td{padding:7px 10px;text-align:right;color:var(--ink2);font-family:var(--mono);border-bottom:1px solid var(--line)}
+.tbl td:first-child{text-align:left;font-family:var(--sans);color:var(--ink2)}
+.tbl tr.tot td{color:var(--ink);font-weight:600;border-top:1px solid var(--line3)}
+.tbl tr.tot td:first-child{color:var(--gold)}
+
+/* CSS bars */
+.barwrap{display:flex;flex-direction:column;gap:9px}
+.barrow{display:flex;align-items:center;gap:10px}
+.barrow .bl{width:120px;font-size:12.5px;color:var(--ink2);flex:none}
+.bartrack{flex:1;height:22px;border-radius:6px;background:rgba(2,24,30,.5);position:relative;overflow:hidden}
+.barfill{position:absolute;top:0;left:0;bottom:0;border-radius:6px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.barrow .bv{width:88px;text-align:right;font-family:var(--mono);font-size:12.5px;color:var(--ink);flex:none}
+
+canvas.chart{width:100%;height:100%;display:block}
+
+/* flow diagram primitives */
+.flow{position:relative;width:100%;height:100%}
+.node{position:absolute;border-radius:12px;border:1px solid var(--line3);padding:12px 14px;
+  background:linear-gradient(180deg,rgba(10,72,85,.7),rgba(7,58,69,.5));text-align:center;transition:.25s}
+.node .nt{font-size:14px;font-weight:650;color:var(--ink)}
+.node .ns{font-family:var(--mono);font-size:11px;color:var(--ink3);margin-top:3px}
+.node.gold{border-color:var(--line2);box-shadow:0 0 0 1px rgba(233,185,73,.15)}
+.node.hot{border-color:var(--gold);box-shadow:0 0 22px -4px rgba(233,185,73,.5)}
+.node.cool{border-color:var(--aqua);box-shadow:0 0 22px -4px rgba(47,216,198,.45)}
+
+.flagchip{position:absolute;font-family:var(--mono);font-size:11px;padding:4px 9px;border-radius:6px;
+  background:rgba(2,24,30,.85);border:1px solid var(--line3);color:var(--ink2);white-space:nowrap}
+
+/* misc */
+.divider-v{width:1px;background:var(--line);align-self:stretch}
+.note{font-family:var(--mono);font-size:11.5px;color:var(--ink3);line-height:1.5;
+  border-left:2px solid var(--line2);padding-left:12px}
+.kbd{font-family:var(--mono);font-size:11px;color:var(--ink);background:rgba(255,255,255,.05);
+  border:1px solid var(--line3);border-bottom-width:2px;border-radius:5px;padding:1px 6px}
+.verify{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;
+  color:var(--green);background:rgba(78,216,150,.1);border:1px solid rgba(78,216,150,.28);padding:3px 9px;border-radius:6px}
+
+/* title slide special */
+.hero-wrap{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative}
+.hero-mark{position:absolute;right:-10px;top:50%;transform:translateY(-50%);width:340px;height:340px;opacity:.9}
+.big-title{font-size:72px;font-weight:780;line-height:.98;letter-spacing:-.025em;color:var(--ink)}
+.big-title .g{background:linear-gradient(120deg,var(--gold),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.meta-row{display:flex;gap:26px;margin-top:26px;flex-wrap:wrap}
+.meta{display:flex;flex-direction:column;gap:3px}
+.meta .ml{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)}
+.meta .mv{font-size:15px;color:var(--ink2)}
+
+.quote{font-size:22px;line-height:1.4;color:var(--ink);font-weight:400;font-style:italic;max-width:760px}
+.quote .src{display:block;font-style:normal;font-size:13px;font-family:var(--mono);color:var(--ink3);margin-top:14px;letter-spacing:.04em}
+
+/* toolless content grids */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+
+::selection{background:rgba(233,185,73,.3);color:#fff}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(125,193,202,.25);border-radius:4px}
+
+/* fade-up on active */
+.slide.active .fu{animation:fu .55s both}
+.slide.active .fu2{animation:fu .55s .08s both}
+.slide.active .fu3{animation:fu .55s .16s both}
+.slide.active .fu4{animation:fu .55s .24s both}
+@keyframes fu{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide,.fu,.fu2,.fu3,.fu4{animation:none!important;transition:opacity .2s!important}}
+
+#scaleWarn{display:none}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div class="topbar">
+      <div class="eye"></div>
+      <div class="brand"><b>FIRE&nbsp;473</b> · International Finance</div>
+      <div class="sep"></div>
+      <div class="crumb">Eiteman · Stonehill · Moffett · 16e &nbsp;/&nbsp; <span class="on">Ch.12 Operating Exposure</span></div>
+    </div>
+
+    <div id="deck"><!-- ============ S1 TITLE ============ -->
+<section class="slide" data-sec="Chapter 12">
+  <div class="hero-wrap">
+    <svg class="hero-mark" viewBox="0 0 100 100">
+      <defs>
+        <radialGradient id="feather" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#0a4a57"/><stop offset="40%" stop-color="#06323b"/>
+          <stop offset="100%" stop-color="#021f26" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="48" fill="url(#feather)"/>
+      <circle cx="50" cy="50" r="30" fill="none" stroke="#2FD8C6" stroke-width="1" opacity=".5"/>
+      <circle cx="50" cy="50" r="22" fill="none" stroke="#E9B949" stroke-width="1.4" opacity=".7"/>
+      <circle cx="50" cy="50" r="14" fill="#063540"/>
+      <circle cx="50" cy="50" r="8" fill="#2FD8C6" opacity=".6"/>
+      <circle cx="50" cy="50" r="3.5" fill="#E9B949"/>
+      <g stroke="#2FD8C6" stroke-width=".4" opacity=".35">
+        <line x1="50" y1="2" x2="50" y2="14"/><line x1="50" y1="86" x2="50" y2="98"/>
+        <line x1="2" y1="50" x2="14" y2="50"/><line x1="86" y1="50" x2="98" y2="50"/>
+      </g>
+    </svg>
+    <div class="kicker fu">Multinational Business Finance · Part 3 — Foreign Exchange Exposure</div>
+    <div class="big-title fu2">Operating<br><span class="g">Exposure</span></div>
+    <div class="lead fu3" style="margin-top:18px;max-width:640px">How an unexpected move in exchange rates reshapes a firm's <span class="em">future cash flows</span>, its value, and its competitive position — and the strategies that manage it.</div>
+    <div class="meta-row fu4">
+      <div class="meta"><div class="ml">Course</div><div class="mv">FIRE 473 · International Finance</div></div>
+      <div class="meta"><div class="ml">Source</div><div class="mv">Eiteman · Stonehill · Moffett, 16e</div></div>
+      <div class="meta"><div class="ml">Format</div><div class="mv">49 slides · 14 live, runnable tools</div></div>
+      <div class="meta"><div class="ml">Case</div><div class="mv">Brexit &amp; Rolls-Royce</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S2 EPIGRAPH ============ -->
+<section class="slide" data-sec="Opening">
+  <div class="kicker">Why this matters</div>
+  <div class="row grow center gap24">
+    <div class="grow" style="max-width:560px">
+      <div class="quote fu">"Coyote is always waiting. And&nbsp;Coyote is always hungry."<span class="src">— Navajo folk saying</span></div>
+      <div class="lead fu2" style="margin-top:26px">Like the coyote, currency risk lurks even when nothing seems to be happening. <span class="em">Transaction exposure</span> bites a single contract; this chapter is about the patient, ever-present threat to the <span class="em">whole business over months and years</span> — its margins, its volumes, its place against rivals.</div>
+    </div>
+    <div class="col grow gap12 fu3" style="max-width:520px">
+      <div class="card edge-gold"><div class="ct">The definition</div><div class="cb">Operating exposure measures the change in the <b>present value of a firm</b> caused by changes in <b>future operating cash flows</b> from <b>unexpected</b> exchange-rate moves. Also called <i>competitive</i> or <i>strategic</i> exposure.</div></div>
+      <div class="card edge-aqua"><div class="ct">How to read this deck</div><div class="cb">Every blue-badged panel is <b>live software</b> you can run right on the slide — drag a slider, click a scenario, watch the model recompute. No coding required.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S3 OBJECTIVES ============ -->
+<section class="slide" data-sec="Roadmap">
+  <div class="kicker">Learning objectives</div>
+  <h1 class="title fu">What you'll be able to do</h1>
+  <div class="rule fu"></div>
+  <div class="grid2 fill fu2" style="align-content:center;gap:18px">
+    <div class="card lift"><div class="ct" style="color:var(--gold)">12.1 · Arises</div><div class="cb">Examine how operating exposure <b>arises</b> in a multinational through unexpected changes in corporate cash flows.</div></div>
+    <div class="card lift"><div class="ct" style="color:var(--gold)">12.2 · Measure</div><div class="cb">Analyze how to <b>measure</b> its impact through the sequence of volume, price, cost, and other key changes.</div></div>
+    <div class="card lift"><div class="ct" style="color:var(--gold)">12.3 · Strategy</div><div class="cb">Evaluate <b>strategic alternatives</b> — diversifying operations and financing — for managing it.</div></div>
+    <div class="card lift"><div class="ct" style="color:var(--gold)">12.4 · Policy</div><div class="cb">Detail the <b>proactive policies</b> firms use: matching, risk-sharing, back-to-back loans, swaps, contracts.</div></div>
+  </div>
+</section>
+
+<!-- ============ S4 THREE EXPOSURES INTRO ============ -->
+<section class="slide" data-sec="12.1 The three exposures">
+  <div class="kicker"><span class="n">12.1</span> Three faces of FX risk</div>
+  <h1 class="title fu">Same currency move, three different bruises</h1>
+  <div class="rule fu"></div>
+  <div class="lead fu2">A change in exchange rates hits a firm in three distinct ways. They sound similar but differ in <span class="em">which cash flows</span> management watches and <span class="em">why</span> those flows change. Telling them apart is the whole game — so let's sort them with a quick interactive.</div>
+  <div class="row gap12 fu3" style="margin-top:22px">
+    <div class="pill"><span class="dot" style="background:var(--aqua)"></span>Transaction — contracts already on the books</div>
+    <div class="pill"><span class="dot" style="background:var(--violet)"></span>Translation — accounting consolidation</div>
+    <div class="pill"><span class="dot" style="background:var(--gold)"></span>Operating — the long-run business itself</div>
+  </div>
+  <div class="note fu4" style="margin-top:24px">Next slide → tap a real-world event and the explorer shows which exposure(s) it triggers, and why.</div>
+</section>
+
+<!-- ============ S5 TOOL1 EXPOSURE EXPLORER ============ -->
+<section class="slide" data-sec="12.1 The three exposures">
+  <div class="kicker"><span class="n">Live tool 01</span> · sort the exposure</div>
+  <h2 class="title">Exposure Explorer</h2>
+  <div class="tool" data-tool="t1">
+    <div class="tool-bar"><span class="live-badge"><span class="blip"></span>Live</span><span class="tool-name">Which exposure is it?</span><span class="tool-how"><span class="k">Click</span> an event below</span></div>
+    <div class="tool-body col" style="gap:14px">
+      <div class="row gap10" id="t1chips" style="flex-wrap:wrap"></div>
+      <div class="row gap14 fill" style="min-height:0">
+        <div class="card grow" id="t1-trans" style="transition:.25s"><div class="ct">Transaction exposure</div><div class="cb"><b>Horizon:</b> now → settlement.<br>Outstanding obligations entered <i>before</i> the rate moved but not yet settled. The currency of denomination is locked.</div></div>
+        <div class="card grow" id="t1-transl"><div class="ct" style="color:var(--violet)">Translation exposure</div><div class="cb"><b>Horizon:</b> reporting date.<br>An accounting restatement of foreign-subsidiary statements into the parent's currency. Paper gains/losses on consolidation.</div></div>
+        <div class="card grow" id="t1-op"><div class="ct" style="color:var(--gold)">Operating exposure</div><div class="cb"><b>Horizon:</b> months → years.<br>Future, not-yet-contracted cash flows. Prices, volumes, costs and competitiveness shift as the world reacts.</div></div>
+      </div>
+      <div class="card gold" id="t1explain" style="min-height:78px"><div class="ct">Pick an event above</div><div class="cb">The explorer will highlight the exposure it hits and explain the reasoning.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S6 OPERATING DEFINED ============ -->
+<section class="slide" data-sec="12.1 A multinational's exposure">
+  <div class="kicker"><span class="n">12.1</span> The mechanism</div>
+  <h1 class="title fu">It all comes down to <span class="hl">cash flows by currency</span></h1>
+  <div class="rule fu"></div>
+  <div class="row gap20 fill fu2">
+    <div class="col grow gap12" style="max-width:560px">
+      <div class="lead">A business unit's operating exposure is the <span class="em">net of its cash inflows and outflows by currency</span> — and how that net compares with rivals in the same markets.</div>
+      <ul class="ulist" style="margin-top:6px">
+        <li><b>Receivables</b> are the proceeds of sales; <b>payables</b> are the ongoing costs of labor, materials and inputs.</li>
+        <li>The net is the firm's lifeblood — the value it creates over time.</li>
+        <li>Each subsidiary has a <b>functional currency</b>: the currency of its primary economic environment.</li>
+      </ul>
+    </div>
+    <div class="col grow gap12" style="max-width:540px">
+      <div class="card edge-gold"><div class="ct">Transaction vs Operating</div><div class="cb">Both deal with <b>future cash flows</b>. Transaction exposure looks at flows <b>already contracted</b>; operating exposure looks at flows that <b>haven't happened yet</b> — and at how they change when competitors react.</div></div>
+      <div class="card edge-aqua"><div class="ct">The strategic goal</div><div class="cb">Identify the strategic moves and operating techniques that <b>enhance firm value</b> in the face of unexpected exchange-rate change — not merely hope for the best.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S7 AIDAN INTRO ============ -->
+<section class="slide" data-sec="12.1 Aidan Corporation">
+  <div class="kicker"><span class="n">12.1</span> The running example</div>
+  <h1 class="title fu">Meet Aidan Corporation</h1>
+  <div class="rule fu"></div>
+  <div class="lead fu2">An Irish-based, publicly traded firm. Everything ultimately consolidates into <span class="em">euros</span> for Euronext Dublin — but operationally, the <span class="em">functional currencies of its three subsidiaries</span>, combined, determine the group's true operating exposure.</div>
+  <div class="grid3 fu3" style="margin-top:24px">
+    <div class="card"><div class="ct">Aidan Ireland · € functional</div><div class="cb">All inflows and costs in euros (incl. purchases from Malaysia). Sells 50% domestic, 50% export — all invoiced in €.</div></div>
+    <div class="card"><div class="ct">Aidan Turkey · ₺ functional</div><div class="cb">All sales invoiced in lira; labor + materials local. Buys components from Malaysia, but billed in ₺. Fully lira-functional.</div></div>
+    <div class="card"><div class="ct">Aidan Malaysia · RM functional</div><div class="cb">Costs all in ringgit. Inflows across <b>three</b> currencies — sells locally (RM) and exports to Turkey (₺) and Ireland (€). Net: ringgit dominant.</div></div>
+  </div>
+  <div class="note fu4" style="margin-top:20px">Next → an interactive map. Click a subsidiary, then trigger the 2012 currency shock and watch each unit react.</div>
+</section>
+
+<!-- ============ S8 TOOL2 AIDAN MAP ============ -->
+<section class="slide" data-sec="12.1 Aidan Corporation">
+  <div class="kicker"><span class="n">Live tool 02</span> · the group, by currency</div>
+  <h2 class="title">Aidan Corporation Structure Map</h2>
+  <div class="tool" data-tool="t2">
+    <div class="tool-bar"><span class="live-badge"><span class="blip"></span>Live</span><span class="tool-name">Currency flows &amp; shock response</span><span class="tool-how"><span class="k">Click</span> a unit · <span class="k">toggle</span> the 2012 shock</span></div>
+    <div class="tool-body" style="gap:18px">
+      <div class="flow" id="t2flow" style="flex:1.35"></div>
+      <div class="col gap12" style="width:330px">
+        <div class="seg-ctrl aq" id="t2shock" style="align-self:stretch">
+          <button data-s="calm" class="on">Markets calm</button>
+          <button data-s="shock">2012 shock: € falls vs ₺, RM revalues</button>
+        </div>
+        <div class="card grow" id="t2info" style="min-height:0"><div class="ct" id="t2title">Click a subsidiary</div><div class="cb" id="t2body">Each box shows its functional currency and sales/cost mix. Trigger the shock to see the short-run profit impact ripple through the group.</div></div>
+        <div class="stat" id="t2stat"><div class="sl" id="t2sl">Group short-run effect</div><div class="sv" id="t2sv" style="font-size:18px">—</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S9 STATIC VS DYNAMIC ============ -->
+<section class="slide" data-sec="12.1 Static vs dynamic">
+  <div class="kicker"><span class="n">12.1</span> Two time scales</div>
+  <h1 class="title fu">Static exposure is insurable. <span class="hl">Dynamic isn't.</span></h1>
+  <div class="rule fu"></div>
+  <div class="grid2 fill fu2" style="align-content:center">
+    <div class="card lift edge-aqua"><div class="ct">Static — transactions</div><div class="cb" style="font-size:15px;line-height:1.55">Exchange-rate moves hit <b>current and immediate contracts</b> first. The currency of denomination is fixed; these are existing transaction exposures. Because the amounts are known, the risk can be <b>hedged or insured</b>.</div></div>
+    <div class="card lift edge-gold"><div class="ct">Dynamic — the business reacts</div><div class="cb" style="font-size:15px;line-height:1.55">Over the longer term, prices change and <b>competitors respond</b>. The fundamental economic drivers of every unit can shift. These future, uncontracted flows are <b>not insurable</b> — they must be <i>managed strategically</i>.</div></div>
+  </div>
+  <div class="note fu3" style="margin-top:20px">Measuring dynamic exposure means forecasting your own future transactions <b>and</b> those of every competitor worldwide — which is why it's hard.</div>
+</section>
+
+<!-- ============ S10 2012 SCENARIO ============ -->
+<section class="slide" data-sec="12.1 The 2012 scenario">
+  <div class="kicker"><span class="n">12.1</span> Walking the shock through</div>
+  <h1 class="title fu">€ depreciates vs ₺ · ringgit revalues</h1>
+  <div class="rule fu"></div>
+  <div class="grid3 fu2" style="margin-top:6px">
+    <div class="card edge-gold"><div class="ct">Aidan Malaysia — the hit</div><div class="cb">Euro sales convert to <b>fewer ringgit</b>. General profitability <b>falls in the short run</b>. Longer term it may have to <b>raise export prices</b> — even to its Irish parent.</div></div>
+    <div class="card"><div class="ct">Aidan Turkey — shielded</div><div class="cb">All inflows and outflows are lira → <b>no immediate transaction exposure</b>. Short-term profit unaffected; input costs may rise later if Malaysia pushes prices up.</div></div>
+    <div class="card"><div class="ct">Aidan Ireland — shielded</div><div class="cb">All local-currency flows. A weaker euro has <b>no immediate impact</b>; medium-term costs from Malaysia could drift up. Short-run profit unaffected.</div></div>
+  </div>
+  <div class="row gap14 fu3" style="margin-top:18px">
+    <div class="card grow edge-aqua"><div class="ct">Net operating effect</div><div class="cb">Total group profit likely <b>falls short-term</b>, driven by Malaysia — the transaction/operating hit.</div></div>
+    <div class="card grow"><div class="ct">…but translation helps</div><div class="cb">A weaker euro means ringgit and lira profits <b>translate into more euros</b>. Euronext Dublin prefers returns sooner rather than later.</div></div>
+  </div>
+</section>
+
+<!-- ============ S11 OPERATING VS FINANCING ============ -->
+<section class="slide" data-sec="12.1 Cash flow types">
+  <div class="kicker"><span class="n">12.1</span> Two ledgers of cash flow</div>
+  <h1 class="title fu">Operating cash flows vs financing cash flows</h1>
+  <div class="rule fu"></div>
+  <div class="grid2 fill fu2" style="align-content:center">
+    <div class="card lift"><div class="ct" style="color:var(--aqua)">Operating cash flows</div>
+      <ul class="ulist aq" style="margin-top:6px">
+        <li>Inter- and intra-company <b>receivables &amp; payables</b></li>
+        <li><b>Rent &amp; lease</b> payments for facilities and equipment</li>
+        <li><b>Royalty &amp; license</b> fees for technology and IP</li>
+        <li>Assorted <b>management fees</b> for services provided</li>
+      </ul></div>
+    <div class="card lift"><div class="ct" style="color:var(--gold)">Financing cash flows</div>
+      <ul class="ulist" style="margin-top:6px">
+        <li><b>Loan principal &amp; interest</b> (inter- and intra-company)</li>
+        <li><b>New equity</b> investments into subsidiaries</li>
+        <li><b>Dividends</b> back to stockholders</li>
+        <li>Each occurs at different times, amounts, currencies, and predictability</li>
+      </ul></div>
+  </div>
+  <div class="note fu3" style="margin-top:18px">According to financial theory, <b>operating cash flows</b> are what create firm value — so operating exposure matters more to long-run viability than transaction or translation exposure.</div>
+</section>
+
+<!-- ============ S12 EXPECTED VS UNEXPECTED ============ -->
+<section class="slide" data-sec="12.1 Expected vs unexpected">
+  <div class="kicker"><span class="n">12.1</span> Only surprises count</div>
+  <h1 class="title fu">Expected changes are already priced in</h1>
+  <div class="rule fu"></div>
+  <div class="lead fu2">An <span class="em">expected</span> rate change isn't part of operating exposure — markets and management already baked it in. Only <span class="em">unexpected</span> changes (or an inefficient FX market) move firm value.</div>
+  <div class="grid4 fu3" style="margin-top:20px">
+    <div class="card"><div class="ct">Management</div><div class="cb">Budgeted statements already reflect the expected rate.</div></div>
+    <div class="card"><div class="ct">Debt service</div><div class="cb">Amortization reflects the international Fisher effect, not today's spot.</div></div>
+    <div class="card"><div class="ct">Investor</div><div class="cb">In an efficient market, expected moves are already in the share price.</div></div>
+    <div class="card gold"><div class="ct">Macro</div><div class="cb">Sensitivity to rates, inflation &amp; more — <b>macroeconomic uncertainty</b>.</div></div>
+  </div>
+  <div class="note fu4" style="margin-top:20px">Because it rests on estimates of future cash flows over an arbitrary horizon, operating exposure is inherently <b>subjective</b> — it springs from operating analysis, not the accounting process.</div>
+</section>
+
+<!-- ============ S13 GFIP JET2 ============ -->
+<section class="slide" data-sec="12.1 In practice">
+  <div class="kicker"><span class="n">Global Finance in Practice 12.1</span></div>
+  <h1 class="title fu">Jet2.com names operating exposure its top risk</h1>
+  <div class="rule fu"></div>
+  <div class="row gap20 fill fu2">
+    <div class="col grow gap12" style="max-width:560px">
+      <div class="lead">One of the UK's largest holiday/travel companies flagged "operational exposure" as a <span class="em">key risk</span> in its 2022 Annual Report. Directors expect significant swings between the <span class="em">pound, euro and US dollar</span> — the currencies that dominate both its revenue and its costs.</div>
+      <div class="note" style="margin-top:8px">The lesson: project the expected FX move, then measure its impact on the firm's revenue and costs.</div>
+    </div>
+    <div class="col grow gap12" style="max-width:480px">
+      <div class="row gap12">
+        <div class="stat grow"><div class="sl">FX result 2021</div><div class="sv pos">+£3.9M</div><div class="su">net gain</div></div>
+        <div class="stat grow"><div class="sl">FX result 2022</div><div class="sv neg">−£12.6M</div><div class="su">net loss</div></div>
+      </div>
+      <div class="card edge-gold"><div class="ct">The response</div><div class="cb">Expecting losses to grow, Jet2 plans to hedge with a range of derivatives — <b>forwards, swaps and options</b>.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S14 MEASURING INTRO ============ -->
+<section class="slide" data-sec="12.2 Measuring exposure">
+  <div class="kicker"><span class="n">12.2</span> A taxonomy of impact</div>
+  <h1 class="title fu">Break the impact into <span class="hl">time</span> × <span class="aq">type</span></h1>
+  <div class="rule fu"></div>
+  <div class="lead fu2">To measure an unexpected rate change, decompose its effect across <span class="em">intervals</span> (short, medium, long run) and <span class="em">economic cases</span> (price, volume, structural). As time passes, a firm gains more freedom to adjust.</div>
+  <div class="row gap14 fu3" style="margin-top:22px">
+    <div class="card grow"><div class="ct" style="color:var(--gold)">Intervals</div><div class="cb">Short (&lt;1yr) · Medium equilibrium (2–5yr) · Medium disequilibrium (2–5yr) · Long (&gt;5yr).</div></div>
+    <div class="card grow"><div class="ct" style="color:var(--aqua)">Economic cases</div><div class="cb">Price changes (pass-through) · Volume changes · Structural changes (competitor &amp; entrant responses).</div></div>
+  </div>
+  <div class="note fu4" style="margin-top:20px">Next → drag the time marker across the phases and watch what a firm can and can't do at each horizon.</div>
+</section>
+
+<!-- ============ S15 TOOL3 PHASES ============ -->
+<section class="slide" data-sec="12.2 Phases of adjustment">
+  <div class="kicker"><span class="n">Live tool 03</span> · the time dimension</div>
+  <h2 class="title">Phases of Adjustment &amp; Response</h2>
+  <div class="tool" data-tool="t3">
+    <div class="tool-bar"><span class="live-badge"><span class="blip"></span>Live</span><span class="tool-name">Walk the horizon</span><span class="tool-how"><span class="k">Drag</span> the slider or <span class="k">click</span> a phase</span></div>
+    <div class="tool-body col" style="gap:16px">
+      <div class="seg-ctrl" id="t3phases" style="align-self:center">
+        <button data-p="0" class="on">Short run · &lt;1yr</button>
+        <button data-p="1">Medium · equilibrium</button>
+        <button data-p="2">Medium · disequilibrium</button>
+        <button data-p="3">Long run · &gt;5yr</button>
+      </div>
+      <input type="range" class="rng" id="t3slider" min="0" max="3" step="1" value="0">
+      <div class="row gap14 fill" style="min-height:0">
+        <div class="card grow" id="t3price"><div class="ct">Price changes</div><div class="cb" id="t3pv">—</div></div>
+        <div class="card grow" id="t3vol"><div class="ct" style="color:var(--aqua)">Volume changes</div><div class="cb" id="t3vv">—</div></div>
+        <div class="card grow" id="t3struct"><div class="ct" style="color:var(--gold)">Structural changes</div><div class="cb" id="t3sv2">—</div></div>
+      </div>
+      <div class="card gold" id="t3sum" style="min-height:60px"><div class="ct" id="t3st">Short run</div><div class="cb" id="t3sb">—</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S16 MISUNDERSTOOD EQ ============ -->
+<section class="slide" data-sec="12.2 In practice">
+  <div class="kicker"><span class="n">Global Finance in Practice 12.2</span></div>
+  <h1 class="title fu">The most misunderstood equation in global business</h1>
+  <div class="rule fu"></div>
+  <div class="row gap20 fill fu2">
+    <div class="col grow gap14" style="max-width:540px">
+      <div class="lead">A US exporter must quote a Japanese buyer in yen. It builds the yen price from its dollar price times the spot rate:</div>
+      <div class="card gold" style="text-align:center;padding:22px"><div class="mono" style="font-size:22px;color:var(--gold2)">Price<sub>$</sub> × Spot<sub>¥/$</sub> = Price<sub>¥</sub></div></div>
+      <div class="cb" style="font-size:14.5px;color:var(--ink2);line-height:1.55">A simple <b>1‑2‑3</b> sequence: dollar price → spot rate → yen price. But which price should be <i>set</i> first?</div>
+    </div>
+    <div class="col grow gap12" style="max-width:500px">
+      <div class="card edge-aqua"><div class="ct">The dilemma</div><div class="cb">If the dollar later rises, holding the dollar price means the buyer's <b>yen price climbs</b> — a domestic rival looks cheaper. Reverse the logic (<b>3‑2‑1</b>) and you fix the yen price instead, squeezing your dollar margin.</div></div>
+      <div class="note">Foreign vs domestic sales can end up at very different profit margins depending on which end you anchor.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S17 TOOL4 PRICE SEQUENCE ============ -->
+<section class="slide" data-sec="12.2 The pricing equation">
+  <div class="kicker"><span class="n">Live tool 04</span> · 1‑2‑3 or 3‑2‑1</div>
+  <h2 class="title">Foreign-Currency Price Sequencer</h2>
+  <div class="tool" data-tool="t4">
+    <div class="tool-bar"><span class="live-badge"><span class="blip"></span>Live</span><span class="tool-name">Which price do you anchor?</span><span class="tool-how"><span class="k">Choose</span> what to fix · <span class="k">drag</span> the spot rate</span></div>
+    <div class="tool-body" style="gap:22px">
+      <div class="controls" style="width:340px">
+        <div class="ctrl"><div class="lab">Anchor (set) this price first</div>
+          <div class="seg-ctrl" id="t4mode" style="align-self:stretch"><button data-m="usd" class="on">Hold $ price (1‑2‑3)</button><button data-m="jpy">Hold ¥ price (3‑2‑1)</button></div></div>
+        <div class="ctrl" id="t4usdrow"><div class="lab">Your home price <span class="v" id="t4usdv">$1.00</span></div>
+          <input type="range" class="rng" id="t4usd" min="0.5" max="3" step="0.05" value="1.00"></div>
+        <div class="ctrl" id="t4jpyrow" style="display:none"><div class="lab">Your foreign price <span class="v" id="t4jpyv">¥115</span></div>
+          <input type="range" class="rng" id="t4jpy" min="60" max="360" step="1" value="115"></div>
+        <div class="ctrl"><div class="lab">Spot rate <span class="v" id="t4spotv">¥115 / $1</span></div>
+          <input type="range" class="rng aq" id="t4spot" min="90" max="160" step="1" value="115"></div>
+        <button class="btn sm gold" id="t4reset">Reset to base ($1 · ¥115)</button>
+      </div>
+      <div class="divider-v"></div>
+      <div class="col grow gap14">
+        <div class="row gap12">
+          <div class="stat grow"><div class="sl">Price in dollars</div><div class="sv" id="t4od">$1.00</div></div>
+          <div class="stat grow"><div class="sl">× spot rate</div><div class="sv" id="t4os" style="color:var(--aqua)">¥115</div></div>
+          <div class="stat grow hero"><div class="sl">Price in yen</div><div class="sv" id="t4oy">¥115</div></div>
+        </div>
+        <div class="card grow" id="t4msgcard"><div class="ct" id="t4msgt">Competitiveness check</div><div class="cb" id="t4msg">Move the spot rate to see how your foreign price (and competitiveness) responds.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S18 TWO-STAGE PROBLEM ============ -->
+<section class="slide" data-sec="12.2 The hard part">
+  <div class="kicker"><span class="n">12.2</span> Why quantifying is brutal</div>
+  <h1 class="title fu">A two-stage forecasting problem</h1>
+  <div class="rule fu"></div>
+  <div class="grid2 fill fu2" style="align-content:center">
+    <div class="card lift edge-aqua"><div class="ct">Stage 1 — your own cash flows</div><div class="cb" style="font-size:15px;line-height:1.55">Forecast how <b>your</b> prices, costs and volumes move with the exchange rate. Possible — but it demands a tower of assumptions about <i>what changes, by how much, and when</i>.</div></div>
+    <div class="card lift edge-gold"><div class="ct">Stage 2 — competitors' responses</div><div class="cb" style="font-size:15px;line-height:1.55">Estimate how <b>rivals</b> react — their pricing, volume, cost and sourcing. "An exercise <i>few multinational enterprises have found fruitful.</i>"</div></div>
+  </div>
+  <div class="note fu3" style="margin-top:20px">Every firm exposed to international competition — even a purely domestic one — faces operating exposure in the long run whenever FX markets aren't continuously in equilibrium.</div>
+</section>
+
+<!-- ============ S19 APPENDIX INTRO ============ -->
+<section class="slide" data-sec="Appendix · Aidan Turkey">
+  <div class="kicker"><span class="n">Appendix</span> Measuring operating exposure</div>
+  <h1 class="title fu">Putting a number on it: <span class="hl">Aidan Turkey</span></h1>
+  <div class="rule fu"></div>
+  <div class="lead fu2">In finance, <span class="em">value is operating cash flow</span>. To measure Aidan Turkey's operating exposure, we ask how an unexpected lira move changes the <span class="em">present value of its cash flows</span> — through its three drivers: <span class="em">price, cost, and volume</span>.</div>
+  <div class="row gap14 fu3" style="margin-top:22px">
+    <div class="card grow"><div class="ct">The shock</div><div class="cb">On 1 Jan 2014, before any activity, the lira unexpectedly drops from <b>₺6.21</b> to <b>₺6.40</b> per €1.00.</div></div>
+    <div class="card grow"><div class="ct">The method</div><div class="cb">Five-year horizon · 15% discount rate · value the subsidiary in <b>euros</b> via the present value of free cash flow.</div></div>
+    <div class="card grow"><div class="ct">The question</div><div class="cb">Will the firm hold prices, raise them, sell more, or face higher costs? Each choice rewrites the value.</div></div>
+  </div>
+</section>
+
+<!-- ============ S20 BASE CASE ============ -->
+<section class="slide" data-sec="Appendix · Base case">
+  <div class="kicker"><span class="n">Exhibit A12.2</span> The baseline</div>
+  <h2 class="title">Aidan Turkey — baseline valuation</h2>
+  <div class="rule fu"></div>
+  <div class="row gap22 fill fu2" style="margin-top:4px">
+    <div class="grow" style="max-width:560px">
+      <table class="tbl">
+        <tr><th>Per year (₺), constant 2014–18</th><th>Amount</th></tr>
+        <tr><td>Sales · 1,000,000 units × ₺80.50</td><td>80,500,000</td></tr>
+        <tr><td>Direct cost of goods · ₺60.50/unit</td><td>−60,500,000</td></tr>
+        <tr><td>Cash operating expenses (fixed)</td><td>−5,600,000</td></tr>
+        <tr><td>Depreciation</td><td>−3,770,000</td></tr>
+        <tr><td>Pretax profit</td><td>10,630,000</td></tr>
+        <tr><td>Income tax @ 20%</td><td>−2,126,000</td></tr>
+        <tr class="tot"><td>Net income</td><td>8,504,000</td></tr>
+        <tr><td>+ Depreciation · ± ΔNWC</td><td>3,770,000</td></tr>
+        <tr class="tot"><td>Free cash flow (₺)</td><td>12,274,000</td></tr>
+      </table>
+    </div>
+    <div class="col grow gap14" style="max-width:480px;justify-content:center">
+      <div class="stat"><div class="sl">FCF converted at ₺6.21/€</div><div class="sv">€1,976,490</div><div class="su">per year</div></div>
+      <div class="stat hero"><div class="sl">Present value @ 15%, 5 years</div><div class="sv">€6,625,499</div><div class="su">baseline firm value</div></div>
+      <div class="note">This is the reference point. Every scenario on the next slide is judged against it. <span class="verify">✓ reproduced live</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S21 TOOL5 AIDAN LAB ============ -->
+<section class="slide" data-sec="Appendix · Operating Exposure Lab">
+  <div class="kicker"><span class="n">Live tool 05</span> · the centerpiece model</div>
+  <h2 class="title">Aidan Turkey Operating-Exposure Lab</h2>
+  <div class="tool" data-tool="t5">
+    <div class="tool-bar"><span class="live-badge"><span class="blip"></span>Live</span><span class="tool-name">Rebuild the valuation, live</span><span class="tool-how"><span class="k">Load</span> a textbook case or <span class="k">drag</span> the drivers</span></div>
+    <div class="tool-body" style="gap:16px">
+      <div class="controls" style="width:330px">
+        <div class="seg-ctrl" id="t5preset" style="align-self:stretch">
+          <button data-c="base" class="on">Baseline</button><button data-c="c1">Case 1</button><button data-c="c2">Case 2</button><button data-c="c3">Case 3</button><button data-c="c4">Case 4</button>
+        </div>
+        <div class="ctrl"><div class="lab">Exchange rate ₺/€ <span class="v" id="t5rv">6.21</span></div><input type="range" class="rng aq" id="t5rate" min="5.8" max="7.2" step="0.01" value="6.21"></div>
+        <div class="ctrl"><div class="lab">Sales price ₺/unit <span class="v" id="t5pv">80.50</span></div><input type="range" class="rng" id="t5price" min="70" max="100" step="0.01" value="80.50"></div>
+        <div class="ctrl"><div class="lab">Direct cost ₺/unit <span class="v" id="t5cv">60.50</span></div><input type="range" class="rng" id="t5cost" min="55" max="75" step="0.005" value="60.50"></div>
+        <div class="ctrl"><div class="lab">Sales volume (units) <span class="v" id="t5qv">1,000,000</span></div><input type="range" class="rng" id="t5vol" min="700000" max="1600000" step="10000" value="1000000"></div>
+        <div class="note" id="t5cap">Case label: <b id="t5lab" style="color:var(--gold2)">Baseline</b></div>
+      </div>
+      <div class="divider-v"></div>
+      <div class="grow" style="max-width:330px">
+        <table class="tbl">
+          <tr><th>Income statement (₺)</th><th>Value</th></tr>
+          <tr><td>Sales revenue</td><td id="t5sales">80,500,000</td></tr>
+          <tr><td>Direct COGS</td><td id="t5cogs">−60,500,000</td></tr>
+          <tr><td>Fixed opex</td><td>−5,600,000</td></tr>
+          <tr><td>Depreciation</td><td>−3,770,000</td></tr>
+          <tr><td>Pretax profit</td><td id="t5pre">10,630,000</td></tr>
+          <tr><td>Tax @ 20%</td><td id="t5tax">−2,126,000</td></tr>
+          <tr class="tot"><td>Net income</td><td id="t5ni">8,504,000</td></tr>
+          <tr><td>FCF year&nbsp;1 (after ΔNWC)</td><td id="t5fcf1">12,274,000</td></tr>
+        </table>
+      </div>
+      <div class="divider-v"></div>
+      <div class="col grow gap10" style="max-width:230px;justify-content:center">
+        <div class="stat hero"><div class="sl">Present value @ 15%</div><div class="sv" id="t5pvout">€6,625,499</div></div>
+        <div class="stat"><div class="sl">Change vs baseline</div><div class="sv" id="t5chg" style="font-size:19px">€0</div><div class="su" id="t5pct">0.0%</div></div>
+        <canvas class="chart" id="t5chart" style="height:118px"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S22 TOOL6 VALUE CHART ============ -->
+<section class="slide" data-sec="Appendix · Measurement of loss">
+  <div class="kicker"><span class="n">Live tool 06 · Exhibit A12.4</span></div>
+  <h2 class="title">How each response rewrites firm value</h2>
+  <div class="tool" data-tool="t6">
+    <div class="tool-bar"><span class="live-badge"><span class="blip"></span>Live</span><span class="tool-name">Summary of value changes</span><span class="tool-how"><span class="k">Click</span> a bar for the scenario detail</span></div>
+    <div class="tool-body" style="gap:18px">
+      <div class="grow" style="min-height:0"><canvas class="chart" id="t6chart"></canvas></div>
+      <div class="col gap12" style="width:340px">
+        <div class="card grow" id="t6info" style="min-height:0"><div class="ct" id="t6t">Pick a scenario</div><div class="cb" id="t6b">Each bar is the % change in Aidan Turkey's value after the lira falls from ₺6.21 to ₺6.40 — under a different management response.</div></div>
+        <div class="note">The takeaway: operating exposure isn't a fixed "−3% translation hit." Pricing, volume and cost responses can swing value from <b style="color:var(--red)">slightly negative</b> to <b style="color:var(--green)">strongly positive</b>.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S23 STRATEGIC OBJECTIVE ============ -->
+<section class="slide" data-sec="12.3 Strategic management">
+  <div class="kicker"><span class="n">12.3</span> From measuring to managing</div>
+  <h1 class="title fu">Anticipate and influence — don't just hope</h1>
+  <div class="rule fu"></div>
+  <div class="lead fu2">The objective: <span class="em">anticipate and influence</span> the effect of unexpected rate changes on future cash flows. Management can change the firm's operating and financing <span class="em">policies</span>, or diversify its operating and financing <span class="em">structure</span>.</div>
+  <div class="row gap14 fu3" style="margin-top:22px">
+    <div class="card grow edge-gold"><div class="ct">The key skill</div><div class="cb">Recognize a <b>disequilibrium in parity conditions</b> when it occurs — and be <b>pre-positioned</b> to react, actively or passively.</div></div>
+    <div class="card grow edge-aqua"><div class="ct">The enabler</div><div class="cb">Diversify <b>internationally</b> — across sales, production sites, sourcing, and capital markets. You needn't <i>predict</i> disequilibrium, only <i>recognize and exploit</i> it.</div></div>
+  </div>
+  <div class="note fu4" style="margin-top:20px">Knowing how competitors are pre-positioned reveals who gets helped or hurt under each disequilibrium scenario.</div>
+</section>
+
+<!-- ============ S24 DIVERSIFY OPS ============ -->
+<section class="slide" data-sec="12.3 Diversifying operations">
+  <div class="kicker"><span class="n">12.3</span> Structural strategy I</div>
+  <h1 class="title fu">Diversifying operations</h1>
+  <div class="rule fu"></div>
+  <div class="row gap20 fill fu2">
+    <div class="col grow gap10" style="max-width:560px">
+      <div class="lead">When purchasing-power parity is temporarily out of line, management often spots the symptoms early — shifting comparative costs across plants, or moving sales volumes.</div>
+      <ul class="ulist" style="margin-top:6px">
+        <li>Make <b>marginal shifts</b> in sourcing of materials, components or finished goods</li>
+        <li>Lengthen production runs where costs fell; trim them elsewhere</li>
+        <li>Push <b>marketing</b> in markets where products just became price-competitive</li>
+      </ul>
+    </div>
+    <div class="col grow gap12" style="max-width:500px">
+      <div class="card edge-aqua"><div class="ct">The portfolio effect</div><div class="cb">Even without acting, a diversified MNE sees FX swings <b>help some markets and hurt others</b> — variability is reduced and exposure partly <b>neutralized</b>.</div></div>
+      <div class="card edge-gold"><div class="ct">The constraint</div><div class="cb">Economies of scale can pin production in one place. High-tech firms like <b>Intel</b> cluster near suppliers, talent and universities.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S25 DIVERSIFY FIN ============ -->
+<section class="slide" data-sec="12.3 Diversifying financing">
+  <div class="kicker"><span class="n">12.3</span> Structural strategy II</div>
+  <h1 class="title fu">Diversifying financing</h1>
+  <div class="rule fu"></div>
+  <div class="lead fu2">Raise funds in <span class="em">more than one capital market and currency</span>. This pre-positions the firm to exploit temporary deviations from the <span class="em">international Fisher effect</span> — when interest-rate differentials don't equal expected FX changes, there's a chance to lower the cost of capital.</div>
+  <div class="grid3 fu3" style="margin-top:24px">
+    <div class="card"><div class="ct">The opportunity</div><div class="cb">Switch financing sources to <b>lower cost of capital</b> and raise capital availability.</div></div>
+    <div class="card"><div class="ct">The prerequisite</div><div class="cb">You must already be <b>well known internationally</b>, with banking contacts in place. Not an option for a purely domestic firm.</div></div>
+    <div class="card gold"><div class="ct">Who benefits most</div><div class="cb">Firms in <b>emerging markets</b> — sourcing capital outside a segmented home market is especially valuable.</div></div>
+  </div>
+</section>
+
+<!-- ============ S26 TOOL7 DIVERSIFICATION ============ -->
+<section class="slide" data-sec="12.3 The portfolio effect">
+  <div class="kicker"><span class="n">Live tool 07</span> · diversified vs domestic</div>
+  <h2 class="title">Diversification &amp; the Portfolio Effect</h2>
+  <div class="tool" data-tool="t7">
+    <div class="tool-bar"><span class="live-badge"><span class="blip"></span>Live</span><span class="tool-name">Why spread-out firms swing less</span><span class="tool-how"><span class="k">Drag</span> the FX shock</span></div>
+    <div class="tool-body" style="gap:20px">
+      <div class="controls" style="width:300px">
+        <div class="ctrl"><div class="lab">Unexpected FX shock <span class="v" id="t7sv">0%</span></div><input type="range" class="rng aq" id="t7shock" min="-30" max="30" step="1" value="0"></div>
+        <div class="card edge-aqua"><div class="ct">Diversified MNE</div><div class="cb">Operations in 3 currency zones. A shock that hurts one market <b>helps another</b> — cash flows partly cancel.</div></div>
+        <div class="card edge-gold"><div class="ct">Purely domestic firm</div><div class="cb">One market. It takes the <b>full hit</b> (e.g. import competition) — and can't even <i>see</i> the disequilibrium without comparative data.</div></div>
+      </div>
+      <div class="divider-v"></div>
+      <div class="col grow gap16">
+        <div>
+          <div class="small" style="margin-bottom:8px;color:var(--aqua2)">Diversified MNE — three operating units</div>
+          <div class="barwrap" id="t7mne"></div>
+        </div>
+        <div class="row gap14">
+          <div class="stat grow"><div class="sl">MNE total cash flow</div><div class="sv" id="t7mnetot">100</div><div class="su" id="t7mnedev">stable</div></div>
+          <div class="stat grow"><div class="sl">Domestic firm cash flow</div><div class="sv" id="t7domtot">100</div><div class="su" id="t7domdev">full exposure</div></div>
+        </div>
+        <div class="card gold" id="t7msg" style="min-height:54px"><div class="ct">Volatility comparison</div><div class="cb" id="t7msgb">Move the shock to compare how much each firm's total cash flow swings.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S27 5 POLICIES ============ -->
+<section class="slide" data-sec="12.4 Proactive management">
+  <div class="kicker"><span class="n">12.4</span> The proactive toolkit</div>
+  <h1 class="title fu">Five policies that offset exposure</h1>
+  <div class="rule fu"></div>
+  <div class="lead fu2">Operating and transaction exposures can be partially managed by adopting operating or financing policies that <span class="em">offset anticipated FX exposures</span>. The five most common:</div>
+  <div class="grid3 fu3" style="margin-top:20px;gap:14px">
+    <div class="card"><div class="ct"><span class="tag g">1</span> Matching cash flows</div><div class="cb">Acquire debt in the exposure currency so inflows fund outflows.</div></div>
+    <div class="card"><div class="ct"><span class="tag g">2</span> Risk-sharing</div><div class="cb">Buyer and seller contractually split currency-movement impacts.</div></div>
+    <div class="card"><div class="ct"><span class="tag g">3</span> Back-to-back loans</div><div class="cb">Two firms borrow each other's currency, then reverse at maturity.</div></div>
+    <div class="card"><div class="ct"><span class="tag g">4</span> Cross-currency swaps</div><div class="cb">Off-balance-sheet exchange of currencies and debt-service flows.</div></div>
+    <div class="card"><div class="ct"><span class="tag g">5</span> Contractual hedges</div><div class="cb">Options and forwards — "hedging the unhedgeable."</div></div>
+    <div class="card gold" style="display:flex;align-items:center"><div class="cb" style="color:var(--gold2)">The next slides give each policy a <b>live demo</b> →</div></div>
+  </div>
+</section>
+
+<!-- ============ S28 MATCHING CONCEPT ============ -->
+<section class="slide" data-sec="12.4 Matching cash flows">
+  <div class="kicker"><span class="n">12.4 · Policy 1</span></div>
+  <h1 class="title fu">Matching currency cash flows</h1>
+  <div class="rule fu"></div>
+  <div class="lead fu2">A US firm with steady export sales to Canada keeps receiving Canadian dollars, month after month — a predictable <span class="em">long C$ position</span>. Instead of hedging each receivable, find a continual <span class="em">use</span> for that inflow.</div>
+  <div class="row gap14 fu3" style="margin-top:22px">
+    <div class="card grow edge-gold"><div class="ct">The move</div><div class="cb">Borrow part of its debt in <b>Canadian dollars</b>. The predictable C$ inflows now <b>service C$ principal and interest</b> — cash-flow matched.</div></div>
+    <div class="card grow edge-aqua"><div class="ct">Why it works</div><div class="cb">An operational inflow is hedged by a <b>financial outflow</b> — no forward contracts to manage. Effective when the exposure is <b>constant and predictable</b>.</div></div>
+  </div>
+  <div class="note fu4" style="margin-top:20px">Next → build the match yourself: add offsetting outflows and watch the open exposure collapse toward zero.</div>
+</section>
+
+<!-- ============ S29 TOOL8 MATCHING ============ -->
+<section class="slide" data-sec="12.4 Matching cash flows">
+  <div class="kicker"><span class="n">Live tool 08</span> · neutralize the exposure</div>
+  <h2 class="title">Natural-Hedge / Currency-Matching Builder</h2>
+  <div class="tool" data-tool="t8">
+    <div class="tool-bar"><span class="live-badge"><span class="blip"></span>Live</span><span class="tool-name">Match the C$ inflow with C$ outflows</span><span class="tool-how"><span class="k">Toggle</span> hedges · <span class="k">drag</span> the FX swing</span></div>
+    <div class="tool-body" style="gap:20px">
+      <div class="controls" style="width:320px">
+        <div class="ctrl"><div class="lab">C$ export inflow / month <span class="v" id="t8inv">C$1,000k</span></div><input type="range" class="rng" id="t8in" min="200" max="2000" step="50" value="1000"></div>
+        <div class="small" style="color:var(--aqua2);margin-bottom:-4px">Add offsetting C$ outflows</div>
+        <button class="chip" id="t8h1" data-amt="450">+ C$ debt service &nbsp;(C$450k)</button>
+        <button class="chip" id="t8h2" data-amt="350">+ Source from Canadian supplier &nbsp;(natural hedge, C$350k)</button>
+        <button class="chip" id="t8h3" data-amt="200">+ Pay other suppliers in C$ &nbsp;(currency switching, C$200k)</button>
+        <div class="ctrl" style="margin-top:6px"><div class="lab">USD/CAD swing <span class="v" id="t8fxv">0%</span></div><input type="range" class="rng aq" id="t8fx" min="-15" max="15" step="1" value="0"></div>
+      </div>
+      <div class="divider-v"></div>
+      <div class="col grow gap16">
+        <div class="barwrap" id="t8bars"></div>
+        <div class="row gap14">
+          <div class="stat grow"><div class="sl">Open (unmatched) exposure</div><div class="sv" id="t8open">C$1,000k</div><div class="su">long Canadian dollars</div></div>
+          <div class="stat grow hero"><div class="sl">USD value swing from FX</div><div class="sv" id="t8swing">$0k</div><div class="su" id="t8swingu">at current FX move</div></div>
+        </div>
+        <div class="card gold" id="t8msg" style="min-height:50px"><div class="ct">Hedge quality</div><div class="cb" id="t8msgb">A fully matched position barely moves when the exchange rate does. Add outflows to see the swing shrink.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S30 NATURAL HEDGE / SWITCHING ============ -->
+<section class="slide" data-sec="12.4 Matching variants">
+  <div class="kicker"><span class="n">12.4</span> Two more matching moves</div>
+  <h1 class="title fu">Natural hedges &amp; currency switching</h1>
+  <div class="rule fu"></div>
+  <div class="grid2 fill fu2" style="align-content:center">
+    <div class="card lift edge-aqua"><div class="ct">Natural hedge</div><div class="cb" style="font-size:15px;line-height:1.55">Source materials <b>from Canada</b>. Now the firm holds a C$ <b>receivable</b> and a C$ <b>payable</b>. If they roughly match in size and timing, the exposure offsets itself — "natural" because it's <b>operating-based</b>.</div></div>
+    <div class="card lift edge-gold"><div class="ct">Currency switching</div><div class="cb" style="font-size:15px;line-height:1.55">Pay <b>foreign suppliers in Canadian dollars</b>. A Mexican supplier short of C$ in its own network may welcome it — the firm sheds its C$ inflow by using it to settle a third-party bill.</div></div>
+  </div>
+  <div class="note fu3" style="margin-top:20px">The list of matching strategies is "nearly endless" — the common thread is creating a real C$ outflow to absorb a real C$ inflow.</div>
+</section>
+
+<!-- ============ S31 RISK-SHARING CONCEPT ============ -->
+<section class="slide" data-sec="12.4 Risk-sharing">
+  <div class="kicker"><span class="n">12.4 · Policy 2</span></div>
+  <h1 class="title fu">Risk-sharing agreements</h1>
+  <div class="rule fu"></div>
+  <div class="lead fu2">When two firms have a long-term buyer–supplier relationship, they can contractually <span class="em">split the impact of currency moves</span>. The goal: keep the partnership about <span class="em">quality and reliability</span>, not the whims of the FX market.</div>
+  <div class="row gap14 fu3" style="margin-top:22px">
+    <div class="card grow edge-gold"><div class="ct">Ford &amp; Mazda</div><div class="cb">Ford pays in yen. Inside a <b>neutral band</b> (say ¥115–¥125 = $1), Ford bears the exposure. Outside it, the two <b>split the difference equally</b>.</div></div>
+    <div class="card grow edge-aqua"><div class="ct">The effect</div><div class="cb">Smooths volatile swings for both sides. A <b>sustained</b> move would trigger renegotiation — but the relationship is preserved.</div></div>
+  </div>
+  <div class="note fu4" style="margin-top:20px">Next → drag the yen/$ rate and watch the band, the shared rate, and Ford's actual payment update — matching the textbook to the cent.</div>
+</section>
+
+<!-- ============ S32 TOOL9 RISK-SHARING ============ -->
+<section class="slide" data-sec="12.4 Risk-sharing">
+  <div class="kicker"><span class="n">Live tool 09</span> · split the swing</div>
+  <h2 class="title">Risk-Sharing Zone Calculator — Ford / Mazda</h2>
+  <div class="tool" data-tool="t9">
+    <div class="tool-bar"><span class="live-badge"><span class="blip"></span>Live</span><span class="tool-name">¥25,000,000 payable, neutral band ¥115–¥125</span><span class="tool-how"><span class="k">Drag</span> the spot rate</span></div>
+    <div class="tool-body col" style="gap:16px">
+      <div class="ctrl"><div class="lab">Spot rate on invoice date <span class="v" id="t9sv">¥110 / $1</span></div>
+        <div id="t9zonebar" style="position:relative;height:40px;border-radius:9px;overflow:hidden;border:1px solid var(--line);margin-bottom:8px"></div>
+        <input type="range" class="rng aq" id="t9spot" min="100" max="140" step="0.5" value="110"></div>
+      <div class="row gap14">
+        <div class="stat grow"><div class="sl">Zone</div><div class="sv" id="t9zone" style="font-size:18px">Sharing</div></div>
+        <div class="stat grow"><div class="sl">Effective rate Ford pays</div><div class="sv" id="t9eff" style="color:var(--aqua)">¥112.50</div></div>
+        <div class="stat grow hero"><div class="sl">Ford's payment</div><div class="sv" id="t9pay">$222,222</div></div>
+        <div class="stat grow"><div class="sl">vs no agreement</div><div class="sv" id="t9save" style="font-size:18px">save $5,051</div></div>
+      </div>
+      <div class="card gold" id="t9msg" style="min-height:56px"><div class="ct" id="t9mt">Inside / outside the band</div><div class="cb" id="t9mb">—</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S33 HARLEY ZONES ============ -->
+<section class="slide" data-sec="12.4 In practice">
+  <div class="kicker"><span class="n">Global Finance in Practice 12.4</span></div>
+  <h1 class="title fu">Hedging hogs: risk-sharing at Harley-Davidson</h1>
+  <div class="rule fu"></div>
+  <div class="lead fu2">Harley manufactures in the US (dollar costs) and sells globally. Foreign dealers need <span class="em">stable local-currency prices</span>. So Harley shares risk around a <span class="em">central rate</span> using three zones.</div>
+  <div class="grid3 fu3" style="margin-top:22px">
+    <div class="card edge-aqua"><div class="ct">Neutral zone · ±4%</div><div class="cb">Harley manages the currency exposure itself at the corporate level. Dealers pay the central rate.</div></div>
+    <div class="card edge-gold"><div class="ct">Sharing zone · 4%→10%</div><div class="cb">The pricing rate adjusts to <b>split the change equally</b> between Harley and its dealers.</div></div>
+    <div class="card"><div class="ct">Renegotiation zone · beyond 10%</div><div class="cb">Harley works with distributors to set a <b>new central rate</b> going forward.</div></div>
+  </div>
+  <div class="note fu4" style="margin-top:18px">Example central rate AUD1.2000 = USD1.00 — the same two-step logic as Ford/Mazda, with an outer renegotiation trigger.</div>
+</section>
+
+<!-- ============ S34 B2B CONCEPT ============ -->
+<section class="slide" data-sec="12.4 Back-to-back loans">
+  <div class="kicker"><span class="n">12.4 · Policy 3</span></div>
+  <h1 class="title fu">Back-to-back (parallel) loans</h1>
+  <div class="rule fu"></div>
+  <div class="lead fu2">Two firms in different countries <span class="em">borrow each other's currency</span> for a set period, then return the borrowed currencies at maturity — done <span class="em">outside the FX market</span> entirely.</div>
+  <div class="grid2 fu3" style="margin-top:20px">
+    <div class="card edge-aqua"><div class="ct">Why it hedges</div><div class="cb">Each firm borrows and repays the <b>same currency</b> on its own books — a covered hedge. Also used when there are legal limits on transferring funds.</div></div>
+    <div class="card edge-gold"><div class="ct">Built-in protections</div><div class="cb"><b>Right of offset</b> on default (each side holds ~100% collateral); an optional <b>parity provision</b> tops up principal if rates drift too far.</div></div>
+  </div>
+  <div class="row gap14 fu4" style="margin-top:16px">
+    <div class="card grow"><div class="ct">Impediment 1</div><div class="cb">Hard to find a <b>counterparty</b> matching currency, amount and timing.</div></div>
+    <div class="card grow"><div class="ct">Impediment 2</div><div class="cb"><b>Default risk</b> — minimized by the offset, but the reason swaps largely replaced it.</div></div>
+  </div>
+</section>
+
+<!-- ============ S35 TOOL10 B2B ============ -->
+<section class="slide" data-sec="12.4 Back-to-back loans">
+  <div class="kicker"><span class="n">Live tool 10</span> · two matched loans</div>
+  <h2 class="title">Back-to-Back Loan Visualizer</h2>
+  <div class="tool" data-tool="t10">
+    <div class="tool-bar"><span class="live-badge"><span class="blip"></span>Live</span><span class="tool-name">British parent ⇄ Dutch parent</span><span class="tool-how"><span class="k">Drag</span> the spot rate to test the parity provision</span></div>
+    <div class="tool-body" style="gap:18px">
+      <div class="flow" id="t10flow" style="flex:1.5"></div>
+      <div class="col gap12" style="width:320px">
+        <div class="ctrl"><div class="lab">Loan principal (each side) <span class="v" id="t10pv">£10.0M</span></div><input type="range" class="rng" id="t10p" min="2" max="20" step="0.5" value="10"></div>
+        <div class="ctrl"><div class="lab">€/£ spot vs start <span class="v" id="t10dv">0%</span></div><input type="range" class="rng aq" id="t10d" min="-15" max="15" step="0.5" value="0"></div>
+        <div class="card grow" id="t10info" style="min-height:0"><div class="ct" id="t10t">Both loans at par</div><div class="cb" id="t10b">Each parent lends its home currency to the other's local subsidiary — equal value at the spot rate, no FX market used. Each repays the currency it borrowed.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S36 SWAP CONCEPT ============ -->
+<section class="slide" data-sec="12.4 Cross-currency swaps">
+  <div class="kicker"><span class="n">12.4 · Policy 4</span></div>
+  <h1 class="title fu">Cross-currency swaps</h1>
+  <div class="rule fu"></div>
+  <div class="lead fu2">Like a back-to-back loan — but it <span class="em">doesn't appear on the balance sheet</span>. A firm and a swap dealer exchange equivalent amounts of two currencies for a set term (up to ~30 years), with the dealer as middleman.</div>
+  <div class="grid3 fu3" style="margin-top:22px">
+    <div class="card"><div class="ct">The setup</div><div class="cb">Each firm borrows where it's <b>well known</b> (a Japanese firm borrows yen), then swaps its debt-service flows for the currency it actually earns.</div></div>
+    <div class="card"><div class="ct">The result</div><div class="cb">The Japanese firm gets <b>dollar debt service</b> without ever borrowing dollars — a matched cash-flow hedge.</div></div>
+    <div class="card gold"><div class="ct">Why it's preferred</div><div class="cb">Off balance sheet · dealer finds the counterparty (a "<b>blind</b>" basis) · neither translation nor operating exposure created.</div></div>
+  </div>
+</section>
+
+<!-- ============ S37 TOOL11 SWAP ============ -->
+<section class="slide" data-sec="12.4 Cross-currency swaps">
+  <div class="kicker"><span class="n">Live tool 11</span> · match the debt to the revenue</div>
+  <h2 class="title">Cross-Currency Swap Flow</h2>
+  <div class="tool" data-tool="t11">
+    <div class="tool-bar"><span class="live-badge"><span class="blip"></span>Live</span><span class="tool-name">Japanese corp ⇄ swap dealer ⇄ US corp</span><span class="tool-how"><span class="k">Toggle</span> the swap on and off</span></div>
+    <div class="tool-body" style="gap:18px">
+      <div class="flow" id="t11flow" style="flex:1.6"></div>
+      <div class="col gap12" style="width:310px">
+        <div class="seg-ctrl aq" id="t11mode" style="align-self:stretch"><button data-m="off" class="on">Without swap</button><button data-m="on">With swap</button></div>
+        <div class="card grow" id="t11info" style="min-height:0"><div class="ct" id="t11t">Currency mismatch</div><div class="cb" id="t11b">Each firm earns one currency but owes debt in… the same one it borrowed at home. Turn on the swap to route foreign revenue to foreign debt service.</div></div>
+        <div class="stat"><div class="sl">Cash-flow match</div><div class="sv" id="t11stat" style="font-size:18px;color:var(--red)">Mismatched</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S38 CONTRACTUAL / MERCK ============ -->
+<section class="slide" data-sec="12.4 Contractual hedges">
+  <div class="kicker"><span class="n">12.4 · Policy 5</span></div>
+  <h1 class="title fu">Hedging the "unhedgeable"</h1>
+  <div class="rule fu"></div>
+  <div class="lead fu2">Some firms hedge operating exposure with <span class="em">long-term options and forwards</span>. It works only if two things are predictable: <span class="em">the firm's own cash flows</span> and <span class="em">competitors' responses</span> — and few firms feel able to predict the latter.</div>
+  <div class="grid2 fu3" style="margin-top:20px">
+    <div class="card edge-gold"><div class="ct">Merck's case</div><div class="cb">Predictable pharma revenues, undiversified and centralized. Management bought <b>OTC long-term puts</b> on foreign currencies vs the dollar — insurance against lost earnings.</div></div>
+    <div class="card edge-aqua"><div class="ct">The catch</div><div class="cb">Even after a payoff, the firm is still <b>competitively disadvantaged</b>. The capital spent on puts is capital <b>not</b> spent diversifying operations.</div></div>
+  </div>
+  <div class="note fu4" style="margin-top:18px">Summary view: contractual approaches are occasionally used to hedge operating exposure — but they're <b>costly and possibly ineffectual</b>.</div>
+</section>
+
+<!-- ============ S39 GFIP MORAL HAZARD ============ -->
+<section class="slide" data-sec="12.4 In practice">
+  <div class="kicker"><span class="n">Global Finance in Practice 12.5</span></div>
+  <h1 class="title fu">Do fixed rates increase corporate currency risk?</h1>
+  <div class="rule fu"></div>
+  <div class="row gap20 fill fu2">
+    <div class="col grow gap12" style="max-width:560px">
+      <div class="lead">When a currency has been <span class="em">pegged</span> for a long time, firms behave as if they have <span class="em">no currency exposure</span> — and take on more risk than they should.</div>
+      <div class="card edge-gold"><div class="ct">Moral hazard</div><div class="cb">A party takes more risk believing someone else — here, the <b>central bank</b> — will absorb the downside. One India study: pegged rates "<i>induce moral hazard and increase financial fragility.</i>"</div></div>
+    </div>
+    <div class="col grow gap12" style="max-width:480px">
+      <div class="card edge-aqua"><div class="ct">The emerging-markets warning</div><div class="cb">As emerging markets open to international capital flows ("globalization of finance"), firms unaware of the <b>country's</b> exchange-rate risk "may be in for a wild ride."</div></div>
+      <div class="note">Predictability of a fixed rate is exactly what makes contractual hedging tempting — and risky.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S40 ROLLS INTRO ============ -->
+<section class="slide" data-sec="Mini-case · Rolls-Royce">
+  <div class="kicker"><span class="n">Mini-case</span> Brexit &amp; Rolls-Royce</div>
+  <h1 class="title fu">When a political vote becomes an FX problem</h1>
+  <div class="rule fu"></div>
+  <div class="lead fu2">Rolls-Royce Holdings — the world's <span class="em">second-largest aircraft-engine maker</span>, ~2% of UK exports, FTSE 100. After the June 2016 Brexit vote, the pound fell sharply and analysts scrambled to gauge the impact.</div>
+  <div class="grid4 fu3" style="margin-top:22px">
+    <div class="stat"><div class="sl">2015 revenue</div><div class="sv">£13.7B</div><div class="su">mostly aerospace</div></div>
+    <div class="stat"><div class="sl">2015 net income</div><div class="sv">£0.08B</div><div class="su">thin margin</div></div>
+    <div class="stat"><div class="sl">Brexit vote</div><div class="sv">Jun 24</div><div class="su">2016</div></div>
+    <div class="stat hero"><div class="sl">£ vs $ by August</div><div class="sv neg">−12%</div><div class="su">post-vote slide</div></div>
+  </div>
+  <div class="note fu4" style="margin-top:18px">"The UK's decision will have no immediate impact on our day-to-day business." — Rolls-Royce, June 2016. The <i>operating</i> exposure was another story.</div>
+</section>
+
+<!-- ============ S41 TOOL12 ROLLS MISMATCH ============ -->
+<section class="slide" data-sec="Mini-case · Exhibit A">
+  <div class="kicker"><span class="n">Live tool 12</span> · the structural mismatch</div>
+  <h2 class="title">Rolls-Royce Currency-Mismatch Dashboard</h2>
+  <div class="tool" data-tool="t12">
+    <div class="tool-bar"><span class="live-badge"><span class="blip"></span>Live</span><span class="tool-name">Long dollars, short pounds</span><span class="tool-how"><span class="k">Drag</span> the dollar's strength</span></div>
+    <div class="tool-body" style="gap:18px">
+      <div class="controls" style="width:300px">
+        <div class="card" style="padding:12px 14px"><div class="ct">Sales by currency</div><div class="cb mono" style="font-size:13px">$ 75% &nbsp;·&nbsp; € 20% &nbsp;·&nbsp; £ 5%</div></div>
+        <div class="card" style="padding:12px 14px"><div class="ct" style="color:var(--gold)">Costs by currency</div><div class="cb mono" style="font-size:13px">$ 10% &nbsp;·&nbsp; € 30% &nbsp;·&nbsp; £ 60%</div></div>
+        <div class="ctrl"><div class="lab">US dollar vs £ <span class="v" id="t12dv">0%</span></div><input type="range" class="rng aq" id="t12d" min="-25" max="25" step="1" value="0"></div>
+        <div class="note">Net position: <b style="color:var(--green)">long $</b>, short € and £. A stronger dollar lifts £-reported profit; a weaker dollar sinks it.</div>
+      </div>
+      <div class="divider-v"></div>
+      <div class="col grow gap12">
+        <div class="small" style="color:var(--aqua2)">Net currency position (£M, on £13.7B sales)</div>
+        <div class="barwrap" id="t12bars"></div>
+        <div class="row gap14">
+          <div class="stat grow"><div class="sl">Profit at 0% (base)</div><div class="sv">£84M</div></div>
+          <div class="stat grow hero"><div class="sl">Profit at current $ level</div><div class="sv" id="t12prof">£84M</div><div class="su" id="t12profu">reported in pounds</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S42 HEDGING PROGRAM ============ -->
+<section class="slide" data-sec="Mini-case · the hedge book">
+  <div class="kicker"><span class="n">Mini-case</span> The hedging program</div>
+  <h1 class="title fu">Locking in $1.60 — for six years</h1>
+  <div class="rule fu"></div>
+  <div class="lead fu2">To make pound proceeds predictable, Rolls in 2012 began a huge <span class="em">long-term currency hedge</span>, mostly <span class="em">forward contracts selling dollars</span> at an average of <span class="em">$1.60 per pound</span>, six years out.</div>
+  <div class="grid3 fu3" style="margin-top:22px">
+    <div class="stat"><div class="sl">Hedge book (2012)</div><div class="sv">&gt;$20B</div><div class="su">notional</div></div>
+    <div class="stat hero"><div class="sl">Average locked rate</div><div class="sv">$1.60</div><div class="su">per £, ~$1.59 end-2015</div></div>
+    <div class="stat"><div class="sl">By July 2016</div><div class="sv">&gt;$30B</div><div class="su">notional principal</div></div>
+  </div>
+  <div class="note fu4" style="margin-top:18px">"We have a long-term hedging program to provide a degree of certainty to our cash flows." — But locking a rate means giving up <b>favorable</b> moves, too. Next → see the trade-off.</div>
+</section>
+
+<!-- ============ S43 TOOL13 ROLLS HEDGE ============ -->
+<section class="slide" data-sec="Mini-case · hedge P&amp;L">
+  <div class="kicker"><span class="n">Live tool 13</span> · the cost of certainty</div>
+  <h2 class="title">Rolls-Royce Hedge Give-Up Calculator</h2>
+  <div class="tool" data-tool="t13">
+    <div class="tool-bar"><span class="live-badge"><span class="blip"></span>Live</span><span class="tool-name">Locked rate vs the new spot</span><span class="tool-how"><span class="k">Load</span> Brexit · <span class="k">drag</span> the spot rate</span></div>
+    <div class="tool-body" style="gap:20px">
+      <div class="controls" style="width:330px">
+        <div class="seg-ctrl" id="t13preset" style="align-self:stretch"><button data-c="full" class="on">$30B full book</button><button data-c="brexit">Brexit ~£2B impact</button></div>
+        <div class="ctrl"><div class="lab">Hedge notional <span class="v" id="t13nv">$30,000M</span></div><input type="range" class="rng" id="t13n" min="5000" max="35000" step="500" value="30000"></div>
+        <div class="ctrl"><div class="lab">Locked forward rate <span class="v" id="t13lv">$1.60 / £</span></div><input type="range" class="rng" id="t13l" min="1.40" max="1.80" step="0.01" value="1.60"></div>
+        <div class="ctrl"><div class="lab">Current spot rate <span class="v" id="t13spv">$1.30 / £</span></div><input type="range" class="rng aq" id="t13sp" min="1.20" max="1.65" step="0.01" value="1.30"></div>
+      </div>
+      <div class="divider-v"></div>
+      <div class="col grow gap12">
+        <div class="row gap12">
+          <div class="stat grow"><div class="sl">£ received — locked rate</div><div class="sv" id="t13gl">£18,750M</div></div>
+          <div class="stat grow"><div class="sl">£ received — at spot</div><div class="sv" id="t13gs" style="color:var(--aqua)">£23,077M</div></div>
+        </div>
+        <div class="stat hero"><div class="sl" id="t13rl">Give-up vs an unhedged position</div><div class="sv" id="t13giv">£4,327M</div></div>
+        <div class="card gold" id="t13msg" style="min-height:54px"><div class="ct" id="t13mt">What this means</div><div class="cb" id="t13mb">—</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S44 BREXIT PARADOX ============ -->
+<section class="slide" data-sec="Mini-case · the paradox">
+  <div class="kicker"><span class="n">Mini-case</span> The paradox</div>
+  <h1 class="title fu">Shares rose. The hedges "lost." Both true.</h1>
+  <div class="rule fu"></div>
+  <div class="grid2 fill fu2" style="align-content:center">
+    <div class="card lift edge-aqua"><div class="ct">Good for the business</div><div class="cb" style="font-size:15px;line-height:1.55">A weaker pound made Rolls's exports <b>cheaper and more competitive</b>. It was one of the few firms whose <b>shares rose</b> on the referendum result.</div></div>
+    <div class="card lift edge-gold"><div class="ct">Bad for the hedge book</div><div class="cb" style="font-size:15px;line-height:1.55">Having sold dollars forward at $1.60, the company <b>couldn't enjoy</b> the favorable slide — recording a loss on its hedges. "If Rolls-Royce didn't hedge it would be <b>£2 billion better off</b>… but it did hedge, so it isn't."</div></div>
+  </div>
+  <div class="note fu3" style="margin-top:20px">The reconciliation: the hedge did its job — <b>reducing volatility</b> of revenues and margins. Publicly traded firms must weigh short-term market moves against long-term competitiveness.</div>
+</section>
+
+<!-- ============ S45 TOOL14 PRICING ============ -->
+<section class="slide" data-sec="Problems · pricing decision">
+  <div class="kicker"><span class="n">Live tool 14</span> · the exporter's choice</div>
+  <h2 class="title">Pricing-Strategy Decision Tool</h2>
+  <div class="tool" data-tool="t14">
+    <div class="tool-bar"><span class="live-badge"><span class="blip"></span>Live</span><span class="tool-name">After a devaluation: hold local price, or hold dollar price?</span><span class="tool-how"><span class="k">Load</span> a case · <span class="k">drag</span> inputs</span></div>
+    <div class="tool-body" style="gap:18px">
+      <div class="controls" style="width:330px">
+        <div class="seg-ctrl" id="t14preset" style="align-self:stretch"><button data-c="rc" class="on">Richland Crane</button><button data-c="hp">Hurte-Paroxysm</button></div>
+        <div class="ctrl"><div class="lab">Units / year <span class="v" id="t14uv">10,000</span></div><input type="range" class="rng" id="t14u" min="1000" max="60000" step="1000" value="10000"></div>
+        <div class="ctrl"><div class="lab">Price ($/unit) <span class="v" id="t14pv">$24,000</span></div><input type="range" class="rng" id="t14p" min="100" max="30000" step="100" value="24000"></div>
+        <div class="ctrl"><div class="lab">Direct cost (% of price) <span class="v" id="t14cv">75%</span></div><input type="range" class="rng" id="t14c" min="40" max="90" step="1" value="75"></div>
+        <div class="ctrl"><div class="lab">Devaluation: rate <span class="v" id="t14rv">8.20 → 9.00</span></div><input type="range" class="rng aq" id="t14r" min="5" max="40" step="1" value="976"></div>
+        <div class="ctrl"><div class="lab">Volume drop if $ price held <span class="v" id="t14dv">10%</span></div><input type="range" class="rng" id="t14d" min="0" max="40" step="1" value="10"></div>
+      </div>
+      <div class="divider-v"></div>
+      <div class="col grow gap12">
+        <div class="barwrap" id="t14bars" style="gap:14px"></div>
+        <div class="row gap12">
+          <div class="stat grow"><div class="sl">① Hold local price</div><div class="sv" id="t14o1" style="font-size:19px">$38.7M</div><div class="su">fewer $, same volume</div></div>
+          <div class="stat grow"><div class="sl">② Hold dollar price</div><div class="sv" id="t14o2" style="font-size:19px">$54.0M</div><div class="su">same $, lower volume</div></div>
+        </div>
+        <div class="card gold" id="t14msg" style="min-height:50px"><div class="ct" id="t14mt">Recommendation</div><div class="cb" id="t14mb">—</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S46 MINI-CASE Qs ============ -->
+<section class="slide" data-sec="Mini-case · discussion">
+  <div class="kicker"><span class="n">Mini-case</span> Questions to debate</div>
+  <h1 class="title fu">Your turn — three questions</h1>
+  <div class="rule fu"></div>
+  <ol class="steps fu2" style="margin-top:8px;gap:16px">
+    <li><span class="num">1</span><span>Why has Rolls borne this <b>structural currency mismatch</b> so long — instead of moving manufacturing to where customers reside, as carmakers do?</span></li>
+    <li><span class="num">2</span><span>Why are the hedges performing so <b>poorly</b>? Shouldn't they be <i>protecting</i> sales and earnings against FX moves?</span></li>
+    <li><span class="num">3</span><span>If you led Rolls-Royce, what would you recommend to <b>manage the risks arising from Brexit</b>?</span></li>
+  </ol>
+  <div class="grid3 fu3" style="margin-top:22px">
+    <div class="card"><div class="ct">Hint · Q1</div><div class="cb">Scale, R&amp;D clustering, skilled labor, the long order cycle — moving plants is costly and slow.</div></div>
+    <div class="card"><div class="ct">Hint · Q2</div><div class="cb">Hedges reduce <i>volatility</i>, not direction. A favorable move becomes an opportunity cost.</div></div>
+    <div class="card"><div class="ct">Hint · Q3</div><div class="cb">Diversify production/sourcing into the dollar (and euro) zones; rebalance the hedge ratio; reassess the UK investment.</div></div>
+  </div>
+</section>
+
+<!-- ============ S47 SUMMARY ============ -->
+<section class="slide" data-sec="Summary">
+  <div class="kicker">Summary points</div>
+  <h1 class="title fu">The chapter in five lines</h1>
+  <div class="rule fu"></div>
+  <ul class="ulist fu2" style="margin-top:8px;gap:14px;max-width:1040px">
+    <li><b>Operating exposure</b> measures the change in firm value from changes in future operating cash flows caused by an <b>unexpected</b> exchange-rate move.</li>
+    <li><b>Operating strategies</b> structure the firm to create <b>matching streams of cash flow by currency</b>.</li>
+    <li>The objective is to <b>anticipate and influence</b> the effect of unexpected changes — not react passively.</li>
+    <li><b>Proactive policies:</b> matching currency cash flows, risk-sharing clauses, back-to-back loans, and cross-currency swaps.</li>
+    <li><b>Contractual approaches</b> (options and forwards) are occasionally used — but are costly and possibly ineffectual.</li>
+  </ul>
+</section>
+
+<!-- ============ S48 GLOSSARY ============ -->
+<section class="slide" data-sec="Key terms">
+  <div class="kicker">Glossary · the terms that matter here</div>
+  <h2 class="title fu">Vocabulary for the exam</h2>
+  <div class="rule fu"></div>
+  <div class="grid3 fu2" style="margin-top:6px;gap:12px">
+    <div class="card" style="padding:13px 15px"><div class="ct">Operating exposure</div><div class="cb" style="font-size:13px">Potential change in value of a foreign unit from an unexpected FX change. = <i>economic / competitive / strategic</i> exposure.</div></div>
+    <div class="card" style="padding:13px 15px"><div class="ct">Transaction exposure</div><div class="cb" style="font-size:13px">Change in value of obligations entered <i>before</i> an FX move but settled <i>after</i> it.</div></div>
+    <div class="card" style="padding:13px 15px"><div class="ct">Translation exposure</div><div class="cb" style="font-size:13px">Accounting-derived change in owners' equity from restating foreign statements. = <i>accounting</i> exposure.</div></div>
+    <div class="card" style="padding:13px 15px"><div class="ct">Functional currency</div><div class="cb" style="font-size:13px">Currency of the primary economic environment in which a unit operates and generates cash.</div></div>
+    <div class="card" style="padding:13px 15px"><div class="ct">Matching</div><div class="cb" style="font-size:13px">Offsetting a continuous long exposure by acquiring <i>debt</i> denominated in that currency.</div></div>
+    <div class="card" style="padding:13px 15px"><div class="ct">Natural hedge</div><div class="cb" style="font-size:13px">An offsetting cash flow from <i>operating</i> activities (a payable matching a receivable).</div></div>
+    <div class="card" style="padding:13px 15px"><div class="ct">Currency switching</div><div class="cb" style="font-size:13px">Using FX received in business to settle an obligation to a third party in that currency.</div></div>
+    <div class="card" style="padding:13px 15px"><div class="ct">Risk-sharing</div><div class="cb" style="font-size:13px">A contract where buyer and seller agree to split currency-movement impacts on payments.</div></div>
+    <div class="card" style="padding:13px 15px"><div class="ct">Back-to-back loan</div><div class="cb" style="font-size:13px">Two firms borrow each other's currency, repaying at maturity. = <i>parallel / credit swap</i>.</div></div>
+    <div class="card" style="padding:13px 15px"><div class="ct">Currency swap</div><div class="cb" style="font-size:13px">Counterparties exchange amounts of two currencies and repay over time — off balance sheet.</div></div>
+    <div class="card" style="padding:13px 15px"><div class="ct">Exchange-rate pass-through</div><div class="cb" style="font-size:13px">Degree to which import/export prices change as a result of FX changes.</div></div>
+    <div class="card" style="padding:13px 15px"><div class="ct">Macroeconomic uncertainty</div><div class="cb" style="font-size:13px">Operating exposure's sensitivity to rates, inflation and other macro variables.</div></div>
+  </div>
+</section>
+
+<!-- ============ S49 CLOSE ============ -->
+<section class="slide" data-sec="Close">
+  <div class="hero-wrap">
+    <div class="kicker fu">Chapter 12 · wrap-up</div>
+    <h1 class="big-title fu2" style="font-size:54px">Manage the cash flows,<br><span class="g">not the headlines.</span></h1>
+    <div class="lead fu3" style="margin-top:20px;max-width:760px">Operating exposure lives in the future — in prices, volumes, costs, and how competitors react. You can't insure it, but you <span class="em">can structure for it</span>: diversify operations and financing, and match cash flows by currency.</div>
+    <div class="grid3 fu4" style="margin-top:26px;max-width:980px">
+      <div class="card edge-gold"><div class="ct">Remember</div><div class="cb">Only <b>unexpected</b> moves create value change. Expected ones are already priced in.</div></div>
+      <div class="card edge-aqua"><div class="ct">Remember</div><div class="cb">Value = <b>operating cash flow</b>. Pricing and volume responses can dominate the FX translation.</div></div>
+      <div class="card edge-gold"><div class="ct">Remember</div><div class="cb">Hedges cut <b>volatility</b>, not direction — as Rolls-Royce learned after Brexit.</div></div>
+    </div>
+    <div class="meta-row fu4" style="margin-top:24px">
+      <div class="meta"><div class="ml">This deck</div><div class="mv">49 slides · 14 live, runnable tools</div></div>
+      <div class="meta"><div class="ml">Source</div><div class="mv">Multinational Business Finance, 16e — Ch.12</div></div>
+      <div class="meta"><div class="ml">Course</div><div class="mv">FIRE 473 · International Finance</div></div>
+    </div>
+  </div>
+</section>
+</div>
+
+    <div class="botbar">
+      <div class="navbtns">
+        <button class="navbtn" id="prevBtn" title="Previous (←)">‹</button>
+        <button class="navbtn" id="nextBtn" title="Next (→)">›</button>
+      </div>
+      <div id="segs"></div>
+      <div class="hint">← → navigate · live tools are clickable</div>
+      <div class="counter"><b id="curN">01</b> / <span id="totN">00</span></div>
+    </div>
+  </div>
+</div>
+<div id="scaleWarn"></div>
+<script>
+(function(){
+'use strict';
+/* ===================== helpers ===================== */
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
+const byId = id => document.getElementById(id);
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const NF = new Intl.NumberFormat('en-US');
+const f0 = n => NF.format(Math.round(n));
+const pctTxt = x => (x>=0?'+':'−')+Math.abs(x).toFixed(1)+'%';
+const C = {gold:'#E9B949',gold2:'#F5D788',aqua:'#2FD8C6',green:'#4ED896',red:'#FF7E6E',
+  ink:'#ECF8F8',ink2:'#A8CFD4',ink3:'#6E969D',grid:'rgba(125,193,202,.16)',violet:'#9AA6FF'};
+
+function paintRange(el){
+  const mn=+el.min, mx=+el.max, v=+el.value, p=((v-mn)/(mx-mn))*100;
+  const fill = el.classList.contains('aq')?C.aqua:C.gold;
+  el.style.background=`linear-gradient(90deg,${fill} 0%,${fill} ${p}%,rgba(125,193,202,.18) ${p}%,rgba(125,193,202,.18) 100%)`;
+}
+function cctx(canvas){
+  const w=canvas.clientWidth||canvas.parentElement.clientWidth||260;
+  const h=canvas.clientHeight||120;
+  const dpr=Math.min(2.4,(window.devicePixelRatio||1)*1.5);
+  canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+  const ctx=canvas.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h); return {ctx,w,h};
+}
+function roundRect(ctx,x,y,w,h,r){r=Math.min(r,Math.abs(w)/2,Math.abs(h)/2);
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+
+/* flow builder: nodes + svg arrows */
+function buildFlow(flow, nodes, arrows){
+  flow.innerHTML='';
+  const W=flow.clientWidth||760, H=flow.clientHeight||380;
+  const NS='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(NS,'svg');
+  svg.setAttribute('width',W); svg.setAttribute('height',H);
+  svg.style.cssText='position:absolute;inset:0;z-index:0;pointer-events:none;overflow:visible';
+  const defs=document.createElementNS(NS,'defs');
+  ['gold','aqua','red','dim'].forEach(k=>{
+    const col={gold:C.gold,aqua:C.aqua,red:C.red,dim:'rgba(125,193,202,.4)'}[k];
+    const m=document.createElementNS(NS,'marker');
+    m.setAttribute('id','ah-'+k);m.setAttribute('viewBox','0 0 10 10');m.setAttribute('refX','8');m.setAttribute('refY','5');
+    m.setAttribute('markerWidth','7');m.setAttribute('markerHeight','7');m.setAttribute('orient','auto-start-reverse');
+    const p=document.createElementNS(NS,'path');p.setAttribute('d','M0,0 L10,5 L0,10 z');p.setAttribute('fill',col);
+    m.appendChild(p);defs.appendChild(m);
+  });
+  svg.appendChild(defs);
+  const arrowEls={};
+  arrows.forEach((a,i)=>{
+    const x1=a.from[0]*W,y1=a.from[1]*H,x2=a.to[0]*W,y2=a.to[1]*H;
+    const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy)||1, ox=dx/len, oy=dy/len;
+    const pad=a.pad||52;
+    const sx=x1+ox*pad, sy=y1+oy*pad, ex=x2-ox*pad, ey=y2-oy*pad;
+    const line=document.createElementNS(NS,'line');
+    line.setAttribute('x1',sx);line.setAttribute('y1',sy);line.setAttribute('x2',ex);line.setAttribute('y2',ey);
+    const col={gold:C.gold,aqua:C.aqua,red:C.red,dim:'rgba(125,193,202,.35)'}[a.color||'aqua'];
+    line.setAttribute('stroke',col);line.setAttribute('stroke-width',a.w||2);
+    if(a.dash)line.setAttribute('stroke-dasharray','4 5');
+    line.setAttribute('marker-end','url(#ah-'+(a.color||'aqua')+')');
+    if(a.both)line.setAttribute('marker-start','url(#ah-'+(a.color||'aqua')+')');
+    line.style.transition='opacity .3s'; line.dataset.k=a.key||('a'+i);
+    svg.appendChild(line); arrowEls[a.key||('a'+i)]=line;
+    if(a.label){
+      const lab=document.createElement('div');lab.className='flagchip';
+      lab.style.left=((sx+ex)/2)+'px';lab.style.top=((sy+ey)/2)+'px';
+      lab.style.transform='translate(-50%,-50%)';lab.style.zIndex='2';lab.style.transition='opacity .3s';
+      lab.innerHTML=a.label; lab.dataset.k=a.key||('a'+i);
+      flow.appendChild(lab); arrowEls['lab-'+(a.key||('a'+i))]=lab;
+    }
+  });
+  flow.appendChild(svg);
+  const nodeEls={};
+  Object.keys(nodes).forEach(k=>{
+    const n=nodes[k];const el=document.createElement('div');
+    el.className='node'+(n.cls?' '+n.cls:'');
+    el.style.left=(n.x*W)+'px';el.style.top=(n.y*H)+'px';el.style.transform='translate(-50%,-50%)';
+    el.style.zIndex='3'; if(n.w)el.style.width=n.w+'px';
+    el.innerHTML=`<div class="nt">${n.t}</div>`+(n.s?`<div class="ns">${n.s}</div>`:'');
+    if(n.onClick){el.style.cursor='pointer';el.addEventListener('click',()=>n.onClick(k));}
+    flow.appendChild(el);nodeEls[k]=el;
+  });
+  return {nodeEls,arrowEls,W,H};
+}
+
+/* ===================== scaling ===================== */
+const stage=byId('stage');
+function fit(){
+  const vw=window.innerWidth, vh=window.innerHeight;
+  const s=Math.min(vw/1320, vh/742, 1.55);
+  stage.style.transform='scale('+s+')';
+  byId('scaleWarn').textContent='scale '+s.toFixed(2)+'×';
+}
+window.addEventListener('resize',fit); fit();
+
+/* ===================== navigation ===================== */
+const slides=$$('.slide'); let idx=0;
+const segWrap=byId('segs');
+slides.forEach((_,i)=>{const d=document.createElement('div');d.className='seg-dot';
+  d.addEventListener('click',()=>go(i));segWrap.appendChild(d);});
+byId('totN').textContent=String(slides.length).padStart(2,'0');
+const inited=new Set();
+function go(n){
+  n=clamp(n,0,slides.length-1);
+  if(n!==idx){slides[idx].classList.remove('active');}
+  idx=n; slides[idx].classList.add('active');
+  byId('curN').textContent=String(idx+1).padStart(2,'0');
+  $$('.seg-dot').forEach((d,i)=>{d.classList.toggle('cur',i===idx);d.classList.toggle('done',i<idx);});
+  initToolsIn(slides[idx]);
+}
+function initToolsIn(slide){
+  const host=slide.querySelector('[data-tool]'); if(!host)return;
+  const id=host.getAttribute('data-tool');
+  if(inited.has(id)){ if(tools[id]&&tools[id].refresh)tools[id].refresh(); return; }
+  inited.add(id);
+  requestAnimationFrame(()=>{ try{ tools[id]&&tools[id].init&&tools[id].init(host); }catch(e){ console.error('tool',id,e); } });
+}
+byId('prevBtn').addEventListener('click',()=>go(idx-1));
+byId('nextBtn').addEventListener('click',()=>go(idx+1));
+document.addEventListener('keydown',e=>{
+  if(e.target&&e.target.type==='range'&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;
+  if(['ArrowRight','PageDown'].includes(e.key)){e.preventDefault();go(idx+1);}
+  else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(idx-1);}
+  else if(e.key===' '){if((e.target.tagName||'')!=='BUTTON'){e.preventDefault();go(idx+1);}}
+  else if(e.key==='Home'){e.preventDefault();go(0);}
+  else if(e.key==='End'){e.preventDefault();go(slides.length-1);}
+});
+document.addEventListener('input',e=>{ if(e.target.classList&&e.target.classList.contains('rng'))paintRange(e.target); });
+
+/* ===================== TOOLS ===================== */
+const tools={};
+
+/* ---- T1 Exposure Explorer ---- */
+tools.t1={init(){
+  const events=[
+    {l:'€ depreciates before a signed €‑receivable settles',hit:'trans',why:'The contract amount is fixed; only its home‑currency value at settlement changes. That is <b>transaction exposure</b>.'},
+    {l:'Year‑end: the ringgit subsidiary is consolidated into euros',hit:'transl',why:'A pure accounting restatement of foreign statements into the parent\'s reporting currency — paper gains/losses. That is <b>translation exposure</b>.'},
+    {l:'A sustained dollar rise reshapes your competitiveness for years',hit:'op',why:'Future, uncontracted sales, volumes and margins move as markets and rivals react. That is <b>operating exposure</b>.'},
+    {l:'Lira falls — should you raise export prices next year?',hit:'op',why:'A pricing/volume decision about <i>future</i> cash flows and competitive position — the heart of <b>operating exposure</b>.'},
+    {l:'A forward maturing next month is now out of the money',hit:'trans',why:'An existing obligation marked against the new spot rate before settlement — <b>transaction exposure</b>.'},
+    {l:'Weaker € makes ₺ & RM profits translate into more euros',hit:'transl',why:'The reported parent‑currency value of foreign earnings shifts on consolidation — <b>translation exposure</b>.'}
+  ];
+  const colors={trans:C.aqua,transl:C.violet,op:C.gold};
+  const cards={trans:byId('t1-trans'),transl:byId('t1-transl'),op:byId('t1-op')};
+  const chips=byId('t1chips');
+  events.forEach((ev,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=ev.l;
+    b.addEventListener('click',()=>sel(i,b));chips.appendChild(b);});
+  function sel(i,btn){
+    $$('.chip',chips).forEach(c=>c.classList.remove('on')); btn.classList.add('on');
+    const ev=events[i];
+    Object.keys(cards).forEach(k=>{const on=k===ev.hit;const el=cards[k];
+      el.style.opacity=on?'1':'.4'; el.style.borderColor=on?colors[k]:'';
+      el.style.boxShadow=on?('0 0 26px -6px '+colors[k]):'';});
+    byId('t1explain').querySelector('.ct').textContent=
+      ev.hit==='trans'?'→ Transaction exposure':ev.hit==='transl'?'→ Translation exposure':'→ Operating exposure';
+    byId('t1explain').querySelector('.ct').style.color=colors[ev.hit];
+    byId('t1explain').querySelector('.cb').innerHTML=ev.why;
+  }
+}};
+
+/* ---- T2 Aidan Map ---- */
+tools.t2={built:false,init(){let F=null;
+  const flow=byId('t2flow');
+  const info={
+    ie:{p:'<b>Aidan Ireland — € functional.</b> All inflows from sales (domestic + export) in euros; all costs in euros, including purchases from Malaysia. Sells 50% domestic, 50% export.',
+        shock:'A weaker euro has <b>no immediate transaction impact</b> — all flows are local. Medium‑term, input costs from Malaysia may drift up. Short‑run profit unaffected.'},
+    my:{p:'<b>Aidan Malaysia — RM functional.</b> Costs all in ringgit. Inflows across three currencies: sells locally (RM) and exports to Turkey (₺) and Ireland (€). Net: ringgit dominant.',
+        shock:'Euro sales now convert to <b>fewer ringgit</b> → profitability falls in the short run. Longer term it may have to raise export prices — even to its Irish parent.'},
+    tr:{p:'<b>Aidan Turkey — ₺ functional.</b> All sales invoiced in lira; labor + materials local; component imports from Malaysia billed in ₺. Fully lira‑functional.',
+        shock:'All inflows and outflows are lira → <b>no immediate transaction exposure</b>. Short‑run profit unaffected; input costs may rise later if Malaysia lifts prices.'}
+  };
+  let mode='calm', cur=null;
+  function draw(){
+    const nodes={
+      ie:{x:.5,y:.18,t:'Aidan Ireland',s:'€ functional · parent',w:170,cls:'gold',onClick:pick},
+      my:{x:.2,y:.76,t:'Aidan Malaysia',s:'RM functional',w:170,onClick:pick},
+      tr:{x:.8,y:.76,t:'Aidan Turkey',s:'₺ functional',w:170,onClick:pick}
+    };
+    const arrows=[
+      {from:[.2,.76],to:[.5,.18],color:'aqua',label:'components → €',key:'mie'},
+      {from:[.2,.76],to:[.8,.76],color:'aqua',label:'components → ₺',key:'mtr'},
+      {from:[.5,.18],to:[.2,.76],color:'dim',dash:true,w:1.4,pad:54,key:'own1'},
+      {from:[.5,.18],to:[.8,.76],color:'dim',dash:true,w:1.4,pad:54,key:'own2'}
+    ];
+    const f=buildFlow(flow,nodes,arrows);
+    F=f; applyShock();
+  }
+  function pick(k){ cur=k; const d=info[k];
+    byId('t2title').textContent={ie:'Aidan Ireland',my:'Aidan Malaysia',tr:'Aidan Turkey'}[k];
+    byId('t2body').innerHTML = mode==='shock'? d.shock : d.p;
+    Object.keys(F.nodeEls).forEach(n=>F.nodeEls[n].classList.toggle('hot', false));
+    refreshNodeStyles();
+  }
+  function refreshNodeStyles(){
+    const f=F; if(!f)return;
+    Object.keys(f.nodeEls).forEach(n=>{f.nodeEls[n].classList.remove('hot','cool');});
+    if(mode==='shock'){ f.nodeEls.my.classList.add('hot'); f.nodeEls.tr.classList.add('cool'); f.nodeEls.ie.classList.add('cool'); }
+    if(cur) f.nodeEls[cur].style.outline='2px solid rgba(233,185,73,.6)'; 
+    Object.keys(f.nodeEls).forEach(n=>{ if(n!==cur) f.nodeEls[n].style.outline='none'; });
+  }
+  function applyShock(){
+    refreshNodeStyles();
+    if(mode==='shock'){
+      byId('t2sl').textContent='Group short‑run effect';
+      byId('t2sv').innerHTML='Profit <b style="color:#FF7E6E">↓</b> (Malaysia) · Translation <b style="color:#4ED896">↑</b>';
+    }else{
+      byId('t2sl').textContent='Operating exposure';
+      byId('t2sv').innerHTML='Net of cash <b>inflows − outflows</b> by currency';
+    }
+    if(cur)pick(cur);
+  }
+  byId('t2shock').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    $$('button',byId('t2shock')).forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    mode=b.dataset.s; applyShock();});
+  draw();
+  this.refresh=()=>{ if(flow.clientWidth)draw(); };
+}};
+
+/* ---- T3 Phases ---- */
+tools.t3={init(){
+  const D=[
+    {t:'Short run · &lt;1 year',p:'Prices are <b>fixed through contracts</b>.',v:'Volumes are <b>contracted</b>.',s:'<b>No competitive</b> market changes.',
+     st:'Short run',sb:'Realized cash flows differ from budget — you can\'t reprice or renegotiate factor costs yet.'},
+    {t:'Medium · equilibrium',p:'<b>Complete pass‑through</b> of exchange‑rate changes.',v:'Volumes begin a <b>partial response</b> to prices.',s:'Existing competitors begin <b>partial responses</b>.',
+     st:'Medium run — equilibrium',sb:'If you can freely adjust prices and costs to hold your position, operating exposure may be <b>zero</b>.'},
+    {t:'Medium · disequilibrium',p:'<b>Partial pass‑through</b> of exchange‑rate changes.',v:'Volumes begin a <b>partial response</b> to prices.',s:'Existing competitors begin <b>partial responses</b>.',
+     st:'Medium run — disequilibrium',sb:'You can\'t fully adjust — competitor reactions bite. Realized ≠ expected; market value may change.'},
+    {t:'Long run · &gt;5 years',p:'<b>Completely flexible.</b>',v:'<b>Completely flexible.</b>',s:'Threat of <b>new entrants</b> & changing competitor responses.',
+     st:'Long run',sb:'Even purely domestic firms face operating exposure whenever FX markets aren\'t continuously in equilibrium.'}
+  ];
+  const slider=byId('t3slider'); paintRange(slider);
+  function setP(p){
+    p=clamp(p,0,3); slider.value=p; paintRange(slider);
+    $$('button',byId('t3phases')).forEach((b,i)=>b.classList.toggle('on',i===p));
+    const d=D[p];
+    byId('t3pv').innerHTML=d.p; byId('t3vv').innerHTML=d.v; byId('t3sv2').innerHTML=d.s;
+    byId('t3st').textContent=d.st.replace(/&[^;]+;/g,m=>({'&lt;':'<','&gt;':'>'}[m]||m)); byId('t3sb').innerHTML=d.sb;
+    [byId('t3price'),byId('t3vol'),byId('t3struct')].forEach(c=>c.style.opacity='1');
+    const glow=p===1?C.green:(p===0?'rgba(125,193,202,.4)':C.gold);
+    byId('t3sum').style.borderColor=glow; byId('t3sum').style.boxShadow='0 0 24px -8px '+glow;
+  }
+  byId('t3phases').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setP(+b.dataset.p);});
+  slider.addEventListener('input',()=>setP(+slider.value));
+  setP(0);
+}};
+
+/* ---- T4 Price Sequencer ---- */
+tools.t4={init(){
+  let mode='usd';
+  const usd=byId('t4usd'),jpy=byId('t4jpy'),spot=byId('t4spot');
+  [usd,jpy,spot].forEach(paintRange);
+  function setMode(m){mode=m;
+    $$('button',byId('t4mode')).forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+    byId('t4usdrow').style.display=m==='usd'?'':'none';
+    byId('t4jpyrow').style.display=m==='jpy'?'':'none';
+    upd();}
+  function upd(){
+    byId('t4usdv').textContent='$'+(+usd.value).toFixed(2);
+    byId('t4jpyv').textContent='¥'+(+jpy.value);
+    byId('t4spotv').textContent='¥'+(+spot.value)+' / $1';
+    [usd,jpy,spot].forEach(paintRange);
+    const sp=+spot.value;
+    let dollar,yen;
+    if(mode==='usd'){ dollar=+usd.value; yen=dollar*sp; }
+    else { yen=+jpy.value; dollar=yen/sp; }
+    byId('t4od').textContent='$'+dollar.toFixed(2);
+    byId('t4os').textContent=(mode==='usd'?'× ¥':'÷ ¥')+sp;
+    byId('t4oy').textContent='¥'+f0(yen);
+    // competitiveness message
+    const base=115; let mt,msg,col=C.gold;
+    if(mode==='usd'){
+      const yb=(+usd.value)*base;
+      if(sp>base){mt='Less competitive abroad';col=C.red;
+        msg=`You held your $ price, but the dollar strengthened to ¥${sp}. Your <b>yen price climbed to ¥${f0(yen)}</b> (from ¥${f0(yb)}) — Japanese buyers see you as <b>more expensive</b>; a domestic rival may undercut you.`;}
+      else if(sp<base){mt='More competitive abroad';col=C.green;
+        msg=`The dollar weakened to ¥${sp}. Your <b>yen price fell to ¥${f0(yen)}</b> — you look <b>cheaper</b> to Japanese buyers and gain competitiveness.`;}
+      else{mt='At the base rate';col=C.aqua;msg=`At ¥115 = $1, your yen price is ¥${f0(yen)} — the neutral 1‑2‑3 starting point.`;}
+    }else{
+      const db=(+jpy.value)/base;
+      if(sp>base){mt='Margin squeezed';col=C.red;
+        msg=`You fixed the yen price (3‑2‑1), and the dollar strengthened to ¥${sp}. Each ¥ now buys <b>fewer dollars</b> — your <b>$ price fell to $${dollar.toFixed(2)}</b> (from $${db.toFixed(2)}), squeezing your margin on the Japan sale.`;}
+      else if(sp<base){mt='Margin expands';col=C.green;
+        msg=`The dollar weakened to ¥${sp}. With the yen price fixed, your <b>$ price rises to $${dollar.toFixed(2)}</b> — a fatter margin on the Japan sale.`;}
+      else{mt='At the base rate';col=C.aqua;msg=`At ¥115 = $1, the fixed yen price yields $${dollar.toFixed(2)}.`;}
+    }
+    byId('t4msgt').textContent=mt; byId('t4msgt').style.color=col;
+    byId('t4msg').innerHTML=msg;
+    byId('t4msgcard').style.borderColor=col; byId('t4msgcard').style.boxShadow='0 0 22px -10px '+col;
+  }
+  byId('t4mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m);});
+  [usd,jpy,spot].forEach(el=>el.addEventListener('input',upd));
+  byId('t4reset').addEventListener('click',()=>{usd.value=1;jpy.value=115;spot.value=115;setMode('usd');});
+  setMode('usd');
+}};
+
+/* ---- T5 Aidan Lab ---- */
+tools.t5={init(){
+  const OPEX=5600000,DEPR=3770000,TAX=.20,DISC=.15;
+  const presets={
+    base:{rate:6.21,price:80.50,cost:60.50,vol:1000000,lab:'Baseline'},
+    c1:{rate:6.40,price:80.50,cost:60.50,vol:1000000,lab:'Case 1 · Depreciation only'},
+    c2:{rate:6.40,price:80.50,cost:60.50,vol:1400000,lab:'Case 2 · Volume +40%'},
+    c3:{rate:6.40,price:82.96,cost:60.50,vol:1000000,lab:'Case 3 · Price pass‑through'},
+    c4:{rate:6.40,price:88.55,cost:63.525,vol:1100000,lab:'Case 4 · Price+Cost+Volume'}
+  };
+  const rate=byId('t5rate'),price=byId('t5price'),cost=byId('t5cost'),vol=byId('t5vol');
+  function model(r,p,c,q){
+    const sales=q*p, cogs=q*c, pre=sales-cogs-OPEX-DEPR, tax=pre*TAX, ni=pre-tax;
+    const isBase=(q===1000000&&Math.abs(p-80.50)<1e-9&&Math.abs(c-60.50)<1e-9);
+    const nwc=isBase?0:(7*sales+10*cogs)/360;
+    const fcf=[ni+DEPR-nwc,ni+DEPR,ni+DEPR,ni+DEPR,ni+DEPR];
+    let pv=0; const eur=fcf.map(x=>x/r);
+    for(let t=0;t<5;t++)pv+=eur[t]/Math.pow(1+DISC,t+1);
+    return {sales,cogs,pre,tax,ni,fcf,eur,pv,nwc};
+  }
+  const BASE=model(6.21,80.50,60.50,1000000).pv;
+  function detect(){
+    for(const k in presets){const P=presets[k];
+      if(Math.abs(+rate.value-P.rate)<1e-9&&Math.abs(+price.value-P.price)<1e-9&&
+         Math.abs(+cost.value-P.cost)<1e-9&&+vol.value===P.vol)return k;}
+    return null;
+  }
+  function upd(fromPreset){
+    byId('t5rv').textContent=(+rate.value).toFixed(2);
+    byId('t5pv').textContent=(+price.value).toFixed(2);
+    byId('t5cv').textContent=(+cost.value).toFixed(3).replace(/0$/,'');
+    byId('t5qv').textContent=f0(+vol.value);
+    [rate,price,cost,vol].forEach(paintRange);
+    const m=model(+rate.value,+price.value,+cost.value,+vol.value);
+    byId('t5sales').textContent=f0(m.sales);
+    byId('t5cogs').textContent='−'+f0(m.cogs);
+    byId('t5pre').textContent=f0(m.pre);
+    byId('t5tax').textContent='−'+f0(m.tax);
+    byId('t5ni').textContent=f0(m.ni);
+    byId('t5fcf1').textContent=f0(m.fcf[0]);
+    byId('t5pvout').textContent='€'+f0(m.pv);
+    const chg=m.pv-BASE, pc=(m.pv/BASE-1)*100;
+    const ce=byId('t5chg'); ce.textContent=(chg>=0?'+€':'−€')+f0(Math.abs(chg));
+    ce.className='sv'+(chg>0?' pos':chg<0?' neg':'')+''; ce.style.fontSize='19px';
+    const pe=byId('t5pct'); pe.textContent=pctTxt(pc); pe.style.color=chg>0?C.green:chg<0?C.red:C.ink3;
+    const k=detect();
+    $$('button',byId('t5preset')).forEach(b=>b.classList.toggle('on',k&&b.dataset.c===k));
+    byId('t5lab').textContent=k?presets[k].lab:'Custom scenario';
+    drawChart(m);
+  }
+  function drawChart(m){
+    const cv=byId('t5chart'); const {ctx,w,h}=cctx(cv);
+    const pad=18, bw=(w-pad*2)/5*0.62, gap=(w-pad*2)/5;
+    const mx=Math.max.apply(null,m.eur)*1.12;
+    ctx.font='9px ui-monospace,monospace'; ctx.textAlign='center';
+    m.eur.forEach((v,i)=>{
+      const x=pad+gap*i+gap*0.19, bh=(v/mx)*(h-26), y=h-16-bh;
+      const g=ctx.createLinearGradient(0,y,0,h-16); g.addColorStop(0,C.gold);g.addColorStop(1,'rgba(233,185,73,.25)');
+      ctx.fillStyle=g; roundRect(ctx,x,y,bw,bh,3); ctx.fill();
+      ctx.fillStyle=C.ink3; ctx.fillText('Y'+(i+1),x+bw/2,h-4);
+    });
+    ctx.fillStyle=C.ink3; ctx.textAlign='left'; ctx.fillText('€ free cash flow, yrs 1–5',pad,11);
+  }
+  function setPreset(k){const P=presets[k];rate.value=P.rate;price.value=P.price;cost.value=P.cost;vol.value=P.vol;upd(true);}
+  byId('t5preset').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPreset(b.dataset.c);});
+  [rate,price,cost,vol].forEach(el=>el.addEventListener('input',()=>upd(false)));
+  setPreset('base');
+  this.refresh=()=>upd(false);
+}};
+
+/* ---- T6 Value chart ---- */
+tools.t6={init(){
+  const cases=[
+    {n:'Baseline',v:0,c:C.ink3,d:['₺6.21/€ · €6,625,499','The reference point — value before the shock.']},
+    {n:'Case 1',sub:'depreciation',v:-3.0,c:C.red,d:['−3.0% · €6,428,805','Value falls by exactly the % change in the rate. The pure, mechanical FX hit with nothing else moving.']},
+    {n:'Case 2',sub:'volume +40%',v:38.3,c:C.green,d:['+38.3% · €9,163,546','Cheaper Turkish goods win share at home and abroad. The single biggest swing.']},
+    {n:'Case 3',sub:'full pass‑through',v:5.8,c:C.aqua,d:['+5.8% · €7,012,084','Price raised to ₺82.96 to hold the €‑price; volume flat. A surprisingly meagre gain.']},
+    {n:'Case 4',sub:'price+cost+vol',v:36.8,c:C.gold,d:['+36.8% · €9,061,910','A realistic blend: +10% price, +5% cost, +10% volume. Creeping toward a believable outcome.']}
+  ];
+  const cv=byId('t6chart'); let rects=[];
+  function draw(hl){
+    const {ctx,w,h}=cctx(cv); rects=[];
+    const padL=20,padR=20,padT=20,padB=46; const plotH=h-padT-padB;
+    const maxV=40, zeroY=padT+plotH*(maxV/(maxV+8));
+    ctx.strokeStyle=C.grid; ctx.lineWidth=1; ctx.beginPath();ctx.moveTo(padL,zeroY);ctx.lineTo(w-padR,zeroY);ctx.stroke();
+    ctx.fillStyle=C.ink3; ctx.font='9px ui-monospace,monospace'; ctx.textAlign='right'; ctx.fillText('0%',padL+16,zeroY-4);
+    const gap=(w-padL-padR)/cases.length, bw=gap*0.5;
+    cases.forEach((cs,i)=>{
+      const x=padL+gap*i+gap*0.25;
+      const bh=Math.abs(cs.v)/(maxV+8)*plotH;
+      const y=cs.v>=0?zeroY-bh:zeroY;
+      const isHl=hl===i;
+      const g=ctx.createLinearGradient(0,y,0,y+bh);
+      g.addColorStop(0,cs.c);g.addColorStop(1,cs.c+'44');
+      ctx.fillStyle=g; ctx.globalAlpha=isHl||hl==null?1:.5;
+      roundRect(ctx,x,y,bw,Math.max(bh,1),4);ctx.fill(); ctx.globalAlpha=1;
+      if(isHl){ctx.strokeStyle=cs.c;ctx.lineWidth=1.5;roundRect(ctx,x,y,bw,Math.max(bh,1),4);ctx.stroke();}
+      ctx.fillStyle=cs.c; ctx.font='600 12px ui-monospace,monospace'; ctx.textAlign='center';
+      ctx.fillText(pctTxt(cs.v),x+bw/2, cs.v>=0?y-6:y+bh+14);
+      ctx.fillStyle=isHl?C.ink:C.ink2; ctx.font='11px system-ui'; ctx.fillText(cs.n,x+bw/2,h-26);
+      if(cs.sub){ctx.fillStyle=C.ink3;ctx.font='9px system-ui';ctx.fillText(cs.sub,x+bw/2,h-13);}
+      rects.push({x,y:Math.min(y,zeroY),w:bw,h:Math.abs(bh)||14,i});
+    });
+  }
+  cv.addEventListener('click',e=>{
+    const r=cv.getBoundingClientRect(), sx=cv.width/r.width/((window.devicePixelRatio||1)*1.5);
+    const px=(e.clientX-r.left)*(cv.clientWidth/r.width), py=(e.clientY-r.top)*(cv.clientHeight/r.height);
+    let found=null;
+    rects.forEach(rc=>{ if(px>=rc.x-6&&px<=rc.x+rc.w+6) found=rc.i; });
+    if(found!=null)show(found);
+  });
+  cv.style.cursor='pointer';
+  function show(i){const cs=cases[i];
+    byId('t6t').textContent=cs.n+(cs.sub?' · '+cs.sub:'');
+    byId('t6t').style.color=cs.c;
+    byId('t6b').innerHTML='<b style="color:'+cs.c+'">'+cs.d[0]+'</b><br>'+cs.d[1];
+    draw(i);
+  }
+  this.refresh=()=>draw(null);
+  draw(null);
+}};
+
+/* ---- T7 Diversification ---- */
+tools.t7={init(){
+  const sh=byId('t7shock'); paintRange(sh);
+  const betas=[1.0,-0.85,-0.10], labels=['Market 1','Market 2','Market 3'], cols=[C.aqua,C.gold,C.violet];
+  const wrap=byId('t7mne'); 
+  wrap.innerHTML=labels.map((l,i)=>`<div class="barrow"><div class="bl">${l}</div><div class="bartrack"><div class="barfill" id="t7b${i}" style="background:${cols[i]}"></div></div><div class="bv" id="t7v${i}">100</div></div>`).join('');
+  function upd(){
+    const s=+sh.value; byId('t7sv').textContent=(s>=0?'+':'−')+Math.abs(s)+'%'; paintRange(sh);
+    let tot=0;
+    betas.forEach((b,i)=>{const cf=100*(1+b*s/100); tot+=cf;
+      byId('t7b'+i).style.width=clamp(cf/170*100,1,100)+'%';
+      byId('t7v'+i).textContent=Math.round(cf);});
+    const dom=100*(1-1.0*s/100);
+    byId('t7mnetot').textContent=Math.round(tot);
+    const mneDev=tot-300; byId('t7mnedev').textContent=(Math.abs(mneDev)<1.5?'stable':(mneDev>0?'+':'−')+Math.abs(Math.round(mneDev)))+' vs 300';
+    byId('t7mnetot').className='sv'; byId('t7mnetot').style.color=C.ink;
+    byId('t7domtot').textContent=Math.round(dom);
+    const domDev=dom-100; byId('t7domdev').textContent=(domDev>0?'+':'−')+Math.abs(Math.round(domDev))+' vs 100';
+    byId('t7domtot').style.color=Math.abs(domDev)<5?C.ink:(domDev<0?C.red:C.green);
+    const ratio=Math.abs(domDev)/Math.max(Math.abs(mneDev),0.5);
+    let msg;
+    if(s===0)msg='No shock yet — both firms sit at their baseline. Move the slider.';
+    else msg=`The same ${Math.abs(s)}% shock moves the domestic firm by <b style="color:${domDev<0?C.red:C.green}">${(domDev>0?'+':'−')+Math.abs(Math.round(domDev))}</b>, but the diversified MNE by only <b>${Math.abs(Math.round(mneDev))}</b> — its offsetting markets <b>neutralize</b> roughly ${ratio>3?'most':'much'} of the exposure.`;
+    byId('t7msgb').innerHTML=msg;
+  }
+  sh.addEventListener('input',upd); upd();
+}};
+
+/* ---- T8 Matching ---- */
+tools.t8={init(){
+  const inEl=byId('t8in'),fxEl=byId('t8fx'); [inEl,fxEl].forEach(paintRange);
+  const hedges=[byId('t8h1'),byId('t8h2'),byId('t8h3')];
+  const wrap=byId('t8bars');
+  wrap.innerHTML=`
+   <div class="barrow"><div class="bl">C$ inflows</div><div class="bartrack"><div class="barfill" id="t8bi" style="background:${C.aqua}"></div></div><div class="bv" id="t8vi">1000k</div></div>
+   <div class="barrow"><div class="bl">C$ outflows</div><div class="bartrack"><div class="barfill" id="t8bo" style="background:${C.gold}"></div></div><div class="bv" id="t8vo">0k</div></div>
+   <div class="barrow"><div class="bl">Net open</div><div class="bartrack"><div class="barfill" id="t8bn" style="background:${C.red}"></div></div><div class="bv" id="t8vn">1000k</div></div>`;
+  hedges.forEach(h=>h.addEventListener('click',()=>{h.classList.toggle('on');upd();}));
+  function upd(){
+    const inflow=+inEl.value; byId('t8inv').textContent='C$'+f0(inflow)+'k';
+    const fx=+fxEl.value; byId('t8fxv').textContent=(fx>=0?'+':'−')+Math.abs(fx)+'%';
+    [inEl,fxEl].forEach(paintRange);
+    let out=0; hedges.forEach(h=>{if(h.classList.contains('on'))out+=+h.dataset.amt;});
+    const open=inflow-out;
+    const mx=Math.max(inflow,out,1000)*1.05;
+    byId('t8bi').style.width=clamp(inflow/mx*100,0,100)+'%'; byId('t8vi').textContent=f0(inflow)+'k';
+    byId('t8bo').style.width=clamp(out/mx*100,0,100)+'%'; byId('t8vo').textContent=f0(out)+'k';
+    byId('t8bn').style.width=clamp(Math.abs(open)/mx*100,0,100)+'%';
+    byId('t8bn').style.background=Math.abs(open)<inflow*0.06?C.green:C.red;
+    byId('t8vn').textContent=(open<0?'−':'')+f0(Math.abs(open))+'k';
+    byId('t8open').textContent='C$'+(open<0?'−':'')+f0(Math.abs(open))+'k';
+    const swing=open*0.75*(fx/100);
+    byId('t8swing').textContent=(swing>=0?'$':'−$')+f0(Math.abs(swing))+'k';
+    byId('t8swing').className='sv'; byId('t8swing').style.color=Math.abs(swing)<8?C.green:C.ink;
+    byId('t8swingu').textContent=fx===0?'set an FX move to test':'at a '+Math.abs(fx)+'% FX move';
+    const ratio=Math.abs(open)/inflow;
+    let mt='Hedge quality',msg;
+    if(ratio<0.06){mt='Fully matched';msg='Inflows and outflows offset — the position barely moves when the exchange rate does. This is the <b>matching</b> ideal.';byId('t8msg').style.borderColor=C.green;}
+    else if(ratio<0.45){mt='Partly matched';msg='Some exposure is absorbed, but an open <b>C$'+f0(Math.abs(open))+'k</b> position still swings with the rate. Add more offsetting outflows.';byId('t8msg').style.borderColor=C.gold;}
+    else{mt='Largely open';msg='Most of the C$ inflow is still unhedged — full operating exposure remains. Acquire C$ debt or source from Canada to match it.';byId('t8msg').style.borderColor=C.red;}
+    byId('t8msg').querySelector('.ct').textContent=mt; byId('t8msgb').innerHTML=msg;
+  }
+  [inEl,fxEl].forEach(el=>el.addEventListener('input',upd)); upd();
+}};
+
+/* ---- T9 Risk-sharing ---- */
+tools.t9={init(){
+  const AP=25000000, LO=115, HI=125;
+  const spot=byId('t9spot'); paintRange(spot);
+  // zone bar (static gradient 100..140)
+  const zb=byId('t9zonebar');
+  const a=(LO-100)/40*100, b=(HI-100)/40*100;
+  zb.style.background=`linear-gradient(90deg,
+    rgba(255,126,110,.30) 0%, rgba(255,126,110,.30) ${a}%,
+    rgba(47,216,198,.30) ${a}%, rgba(47,216,198,.30) ${b}%,
+    rgba(255,126,110,.30) ${b}%, rgba(255,126,110,.30) 100%)`;
+  const lbl=document.createElement('div');
+  lbl.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;color:#A8CFD4;letter-spacing:.04em';
+  lbl.innerHTML='SHARING &nbsp;◂&nbsp; ¥115 — NEUTRAL — ¥125 &nbsp;▸&nbsp; SHARING'; zb.appendChild(lbl);
+  const mark=document.createElement('div');
+  mark.style.cssText='position:absolute;top:-3px;bottom:-3px;width:3px;background:#E9B949;box-shadow:0 0 8px #E9B949;transition:left .12s';
+  zb.appendChild(mark);
+  function calc(s){let eff;if(s<LO)eff=(LO+s)/2;else if(s>HI)eff=(HI+s)/2;else eff=s;
+    return {eff,pay:AP/eff,noDeal:AP/s};}
+  function upd(){
+    const s=+spot.value; byId('t9sv').textContent='¥'+s.toFixed(1)+' / $1'; paintRange(spot);
+    mark.style.left=((s-100)/40*100)+'%';
+    const r=calc(s), save=r.noDeal-r.pay;
+    const inBand=s>=LO&&s<=HI;
+    byId('t9zone').textContent=inBand?'Neutral':'Sharing';
+    byId('t9zone').style.color=inBand?C.aqua:C.gold;
+    byId('t9eff').textContent='¥'+r.eff.toFixed(2);
+    byId('t9pay').textContent='$'+f0(r.pay);
+    const se=byId('t9save');
+    if(Math.abs(save)<1)se.textContent='same';
+    else if(save>0){se.textContent='save $'+f0(save);se.style.color=C.green;}
+    else {se.textContent='cost $'+f0(-save);se.style.color=C.red;}
+    let mt,msg;
+    if(inBand){mt='Inside the band';msg=`At ¥${s.toFixed(1)}, the rate is inside the ¥115–¥125 neutral band. <b>Ford bears the full transaction exposure</b> and pays at spot — $${f0(r.pay)}.`;byId('t9msg').style.borderColor=C.aqua;}
+    else if(s<LO){mt='Yen stronger than the band';msg=`The yen appreciated past ¥115. <b>Mazda shares the pain</b>: Ford pays at the midpoint ¥${r.eff.toFixed(2)} = $${f0(r.pay)}, <b style="color:${C.green}">saving $${f0(save)}</b> versus paying spot ($${f0(r.noDeal)}).`;byId('t9msg').style.borderColor=C.gold;}
+    else{mt='Yen weaker than the band';msg=`The yen weakened past ¥125. Now <b>Ford shares its windfall</b>: it pays ¥${r.eff.toFixed(2)} = $${f0(r.pay)}, which is <b>more</b> than spot would require — so Mazda benefits. The band cuts both ways.`;byId('t9msg').style.borderColor=C.gold;}
+    byId('t9mt').textContent=mt; byId('t9mb').innerHTML=msg;
+  }
+  spot.addEventListener('input',upd); upd();
+}};
+
+/* ---- T10 Back-to-back ---- */
+tools.t10={init(){let F=null;
+  const flow=byId('t10flow'); const SPOT0=1.15;
+  const pEl=byId('t10p'),dEl=byId('t10d'); [pEl,dEl].forEach(paintRange);
+  function draw(){
+    const nodes={
+      bp:{x:.22,y:.2,t:'British Parent',s:'United Kingdom',w:150,cls:'gold'},
+      dp:{x:.78,y:.2,t:'Dutch Parent',s:'Netherlands',w:150,cls:'gold'},
+      ds:{x:.22,y:.8,t:"Dutch firm's UK sub",s:'United Kingdom',w:150},
+      bs:{x:.78,y:.8,t:"British firm's NL sub",s:'Netherlands',w:150}
+    };
+    const arrows=[
+      {from:[.22,.2],to:[.22,.8],color:'gold',label:'direct loan in £',key:'l1',pad:46},
+      {from:[.78,.2],to:[.78,.8],color:'aqua',label:'direct loan in €',key:'l2',pad:46},
+      {from:[.22,.2],to:[.78,.2],color:'dim',dash:true,w:1.4,label:'finds counterparty',key:'cp',pad:78}
+    ];
+    F=buildFlow(flow,nodes,arrows); upd();
+  }
+  function upd(){
+    const P=+pEl.value, d=+dEl.value;
+    byId('t10pv').textContent='£'+P.toFixed(1)+'M'; byId('t10dv').textContent=(d>=0?'+':'−')+Math.abs(d)+'%';
+    [pEl,dEl].forEach(paintRange);
+    const spot=SPOT0*(1+d/100);
+    const euroLoan=P*spot;
+    let mt,msg,col=C.aqua;
+    if(d<-6){mt='Parity provision triggers';col=C.red;
+      msg=`The pound dropped ${Math.abs(d)}% (beyond the 6% threshold). The British parent <b>advances additional pounds</b> to restore principal parity — the € loan side is now worth €${euroLoan.toFixed(1)}M. FX risk is still zero: at maturity each side repays the currency it borrowed.`;}
+    else if(d>6){mt='Parity provision triggers';col=C.gold;
+      msg=`The pound rose ${d}% (beyond 6%). A symmetric provision protects the British subsidiary. Each side still repays its <b>borrowed currency</b> — no FX exposure is created.`;}
+    else{mt='Both loans at par';col=C.aqua;
+      msg=`£${P.toFixed(1)}M ⇄ €${euroLoan.toFixed(1)}M at the current rate. Each parent lends its home currency to the other\'s local subsidiary — equal value, <b>no FX market used</b>, with a <b>right of offset</b> on default.`;}
+    byId('t10t').textContent=mt; byId('t10b').innerHTML=msg;
+    byId('t10info').style.borderColor=col; byId('t10info').style.boxShadow='0 0 22px -10px '+col;
+  }
+  [pEl,dEl].forEach(el=>el.addEventListener('input',upd));
+  draw();
+  this.refresh=()=>{if(flow.clientWidth)draw();};
+}};
+
+/* ---- T11 Swap ---- */
+tools.t11={init(){let F=null;
+  const flow=byId('t11flow'); let mode='off';
+  function draw(){
+    const nodes={
+      jp:{x:.15,y:.5,t:'Japanese Corp',s:'earns $ · owes ¥ debt',w:160},
+      sd:{x:.5,y:.5,t:'Swap Dealer',s:'middleman',w:140,cls:'gold'},
+      us:{x:.85,y:.5,t:'US Corp',s:'earns ¥ · owes $ debt',w:160}
+    };
+    const arrows=[
+      {from:[.15,.5],to:[.5,.5],color:'aqua',label:'pay $',key:'jpay',pad:84},
+      {from:[.5,.5],to:[.15,.5],color:'gold',label:'receive ¥',key:'jrec',pad:84},
+      {from:[.85,.5],to:[.5,.5],color:'aqua',label:'pay ¥',key:'upay',pad:84},
+      {from:[.5,.5],to:[.85,.5],color:'gold',label:'receive $',key:'urec',pad:84}
+    ];
+    F=buildFlow(flow,nodes,arrows); apply();
+  }
+  function apply(){
+    const f=F; if(!f)return;
+    const on=mode==='on';
+    ['jpay','jrec','upay','urec'].forEach(k=>{ if(f.arrowEls[k])f.arrowEls[k].style.opacity=on?'1':'.12';
+      if(f.arrowEls['lab-'+k])f.arrowEls['lab-'+k].style.opacity=on?'1':'.12';});
+    f.nodeEls.sd.style.opacity=on?'1':'.4';
+    f.nodeEls.jp.classList.toggle('cool',on); f.nodeEls.us.classList.toggle('cool',on);
+    f.nodeEls.jp.classList.toggle('hot',!on); f.nodeEls.us.classList.toggle('hot',!on);
+    byId('t11stat').textContent=on?'Matched':'Mismatched';
+    byId('t11stat').style.color=on?C.green:C.red;
+    byId('t11t').textContent=on?'Cash flows matched':'Currency mismatch';
+    byId('t11b').innerHTML=on
+      ?'Through the dealer, the Japanese firm <b>pays dollars</b> (servicing $ debt with its $ revenue) and <b>receives yen</b>; the US firm does the reverse. Each now services debt in the currency it actually earns — <b>off balance sheet</b>, no new exposure.'
+      :'Each firm earns one currency but owes debt in the one it borrowed at home — a mismatch. The Japanese firm earns dollars yet owes yen; the US firm earns yen yet owes dollars. <b>Turn on the swap.</b>';
+  }
+  byId('t11mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    $$('button',byId('t11mode')).forEach(x=>x.classList.remove('on'));b.classList.add('on');mode=b.dataset.m;apply();});
+  draw();
+  this.refresh=()=>{if(flow.clientWidth)draw();};
+}};
+
+/* ---- T12 Rolls mismatch ---- */
+tools.t12={init(){
+  const S=13725, Cst=13641;
+  const nets=[{l:'US dollar',v:.75*S-.10*Cst,c:C.green},{l:'Euro',v:.20*S-.30*Cst,c:C.gold},{l:'British pound',v:.05*S-.60*Cst,c:C.red}];
+  const wrap=byId('t12bars'); const mx=Math.max.apply(null,nets.map(n=>Math.abs(n.v)))*1.05;
+  wrap.innerHTML=nets.map((n,i)=>`
+    <div class="barrow"><div class="bl">${n.l}</div>
+    <div class="bartrack" style="position:relative">
+      <div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(125,193,202,.4)"></div>
+      <div class="barfill" id="t12f${i}" style="height:100%"></div>
+    </div>
+    <div class="bv" id="t12v${i}"></div></div>`).join('');
+  const dEl=byId('t12d'); paintRange(dEl);
+  function upd(){
+    const d=+dEl.value; byId('t12dv').textContent=(d>=0?'+':'−')+Math.abs(d)+'%'; paintRange(dEl);
+    nets.forEach((n,i)=>{const f=byId('t12f'+i); const w=Math.abs(n.v)/mx*50;
+      if(n.v>=0){f.style.left='50%';f.style.right='auto';f.style.background=C.green;}
+      else{f.style.right='50%';f.style.left='auto';f.style.background=C.red;}
+      f.style.width=w+'%';
+      byId('t12v'+i).textContent=(n.v>=0?'+£':'−£')+f0(Math.abs(n.v))+'M';
+      byId('t12v'+i).style.color=n.v>=0?C.green:C.red;
+    });
+    const usdNet=.75*S-.10*Cst, eurNet=.20*S-.30*Cst, gbpNet=.05*S-.60*Cst;
+    const profit=usdNet*(1+d/100)+eurNet+gbpNet;
+    const pe=byId('t12prof'); pe.textContent=(profit>=0?'£':'−£')+f0(Math.abs(profit))+'M';
+    pe.style.color=profit>=0?(profit>84?C.green:C.ink):C.red;
+    byId('t12profu').textContent=d===0?'reported in pounds':(d>0?'stronger dollar lifts profit':'weaker dollar sinks profit');
+  }
+  dEl.addEventListener('input',upd); upd();
+}};
+
+/* ---- T13 Rolls hedge ---- */
+tools.t13={init(){
+  const presets={full:{n:30000,l:1.60,sp:1.30},brexit:{n:13867,l:1.60,sp:1.30}};
+  const nEl=byId('t13n'),lEl=byId('t13l'),spEl=byId('t13sp'); [nEl,lEl,spEl].forEach(paintRange);
+  function upd(){
+    const n=+nEl.value,l=+lEl.value,sp=+spEl.value;
+    byId('t13nv').textContent='$'+f0(n)+'M'; byId('t13lv').textContent='$'+l.toFixed(2)+' / £';
+    byId('t13spv').textContent='$'+sp.toFixed(2)+' / £'; [nEl,lEl,spEl].forEach(paintRange);
+    const gl=n/l, gs=n/sp, give=gs-gl;
+    byId('t13gl').textContent='£'+f0(gl)+'M'; byId('t13gs').textContent='£'+f0(gs)+'M';
+    byId('t13giv').textContent=(give>=0?'£':'−£')+f0(Math.abs(give))+'M';
+    byId('t13giv').style.color=give>0?C.red:give<0?C.green:C.ink;
+    let mt,msg;
+    if(sp<l-0.001){mt='Hedge gave up the upside';
+      msg=`The pound fell to $${sp.toFixed(2)}, below your locked $${l.toFixed(2)}. Unhedged, your dollars would have converted to <b style="color:${C.red}">£${f0(give)}M more</b>. The hedge gave that up — but it did its real job: <b>cutting the volatility</b> of revenues and margins.`;
+      byId('t13rl').textContent='Give‑up vs an unhedged position'; byId('t13msg').style.borderColor=C.red;}
+    else if(sp>l+0.001){mt='Hedge is in the money';
+      msg=`The pound rose to $${sp.toFixed(2)}, above your locked $${l.toFixed(2)}. Here the hedge <b>locks a better rate than spot</b> — worth <b style="color:${C.green}">£${f0(-give)}M</b> versus converting today. Locking protects you in this direction.`;
+      byId('t13rl').textContent='Hedge gain vs spot'; byId('t13msg').style.borderColor=C.green;}
+    else{mt='Hedge is neutral';msg=`Spot equals your locked rate — the hedge neither helps nor hurts right now.`;
+      byId('t13rl').textContent='Difference vs spot'; byId('t13msg').style.borderColor=C.gold;}
+    byId('t13mt').textContent=mt; byId('t13mb').innerHTML=msg;
+  }
+  function setPreset(k){const P=presets[k];nEl.value=P.n;lEl.value=P.l;spEl.value=P.sp;
+    $$('button',byId('t13preset')).forEach(b=>b.classList.toggle('on',b.dataset.c===k));upd();}
+  byId('t13preset').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPreset(b.dataset.c);});
+  [nEl,lEl,spEl].forEach(el=>el.addEventListener('input',()=>{ $$('button',byId('t13preset')).forEach(b=>b.classList.remove('on')); upd();}));
+  setPreset('full');
+}};
+
+/* ---- T14 Pricing ---- */
+tools.t14={init(){
+  const presets={rc:{u:10000,p:24000,c:75,r0:8.20,r1:9.00,d:10},hp:{u:50000,p:200,c:60,r0:3.40,r1:4.00,d:20}};
+  const st={r0:8.20,r1:9.00};
+  const uEl=byId('t14u'),pEl=byId('t14p'),cEl=byId('t14c'),rEl=byId('t14r'),dEl=byId('t14d');
+  [uEl,pEl,cEl,rEl,dEl].forEach(paintRange);
+  const wrap=byId('t14bars');
+  wrap.innerHTML=`
+   <div class="barrow"><div class="bl">① Hold local</div><div class="bartrack"><div class="barfill" id="t14b1" style="background:${C.aqua}"></div></div><div class="bv" id="t14bv1"></div></div>
+   <div class="barrow"><div class="bl">② Hold dollar</div><div class="bartrack"><div class="barfill" id="t14b2" style="background:${C.gold}"></div></div><div class="bv" id="t14bv2"></div></div>`;
+  function devToR1(){ st.r1=st.r0*(1+(+rEl.value)/100); }
+  function upd(){
+    byId('t14uv').textContent=f0(+uEl.value);
+    byId('t14pv').textContent='$'+f0(+pEl.value);
+    byId('t14cv').textContent=(+cEl.value)+'%';
+    byId('t14dv').textContent=(+dEl.value)+'%';
+    // rEl encodes devaluation %
+    byId('t14rv').textContent=st.r0.toFixed(2)+' → '+st.r1.toFixed(2);
+    [uEl,pEl,cEl,rEl,dEl].forEach(paintRange);
+    const u=+uEl.value,p=+pEl.value,cp=(+cEl.value)/100,dev=(+rEl.value)/100,drop=(+dEl.value)/100;
+    const unitCost=cp*p;
+    const o1Price=p/(1+dev);
+    const o1=u*(o1Price-unitCost);
+    const o2=u*(1-drop)*(p-unitCost);
+    const mx=Math.max(o1,o2,1)*1.05;
+    const m=v=>(v>=1e6?'$'+(v/1e6).toFixed(1)+'M':'$'+f0(v));
+    byId('t14b1').style.width=clamp(o1/mx*100,0,100)+'%'; byId('t14bv1').textContent=m(o1);
+    byId('t14b2').style.width=clamp(o2/mx*100,0,100)+'%'; byId('t14bv2').textContent=m(o2);
+    byId('t14o1').textContent=m(o1); byId('t14o2').textContent=m(o2);
+    const win=o2>o1?2:1, diff=Math.abs(o2-o1);
+    byId('t14mt').textContent='Recommendation: Option '+win+(win===2?' — hold the dollar price':' — hold the local price');
+    byId('t14mb').innerHTML=`Option ${win} earns <b>${m(diff)}</b> more in first‑year contribution. ${win===2?'Maintaining the dollar price (raising the local price) keeps your margin even as volume dips':'Holding the local price preserves volume, which more than offsets the lower dollar revenue'}. <span style="color:${C.ink3}">Note: a multi‑year analysis with volume growth can change the answer.</span>`;
+    byId('t14msg').style.borderColor=win===2?C.gold:C.aqua;
+  }
+  function setPreset(k){const P=presets[k];uEl.value=P.u;pEl.value=P.p;cEl.value=P.c;dEl.value=P.d;
+    st.r0=P.r0; rEl.value=((P.r1/P.r0-1)*100).toFixed(2); st.r1=P.r1;
+    $$('button',byId('t14preset')).forEach(b=>b.classList.toggle('on',b.dataset.c===k)); upd();}
+  byId('t14preset').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPreset(b.dataset.c);});
+  rEl.addEventListener('input',()=>{devToR1();$$('button',byId('t14preset')).forEach(b=>b.classList.remove('on'));upd();});
+  [uEl,pEl,cEl,dEl].forEach(el=>el.addEventListener('input',()=>{$$('button',byId('t14preset')).forEach(b=>b.classList.remove('on'));upd();}));
+  setPreset('rc');
+}};
+
+/* ===================== boot ===================== */
+go(0);
+})();
+
+</script>
+</body>
+</html>
